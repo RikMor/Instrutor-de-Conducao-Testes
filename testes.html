@@ -23,6 +23,16 @@
       <nav class="ligacoes" aria-label="Principal">
         <a href="manual.html">Manual</a>
         <a href="testes.html" aria-current="page">Testes</a>
+        <div class="menu-jogos">
+          <button type="button" class="mj-bt" aria-expanded="false" aria-haspopup="true" aria-controls="mj-lista">
+            Jogos
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <div class="mj-lista" id="mj-lista" hidden>
+            <a href="Torre_das_Cartas.html">Torre do Código de Condução</a>
+            <a href="milionario.html">Quem quer ser milionário?</a>
+          </div>
+        </div>
       </nav>
     </header>
     <div class="wrap"><main id="main"></main></div>
@@ -30,5 +40,6 @@
       import { iniciar } from './js/dados.js';
       iniciar({ quiz: true, scripts: ['js/ver-manual.js', 'js/testes.js', { src: 'js/multi.js', module: true }] });
     </script>
+    <script src="js/menu-jogos.js" defer></script>
   </body>
 </html>

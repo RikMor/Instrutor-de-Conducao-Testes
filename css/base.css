@@ -181,3 +181,64 @@ input[type='radio'] {
     font-size: 1rem;
   }
 }
+
+/* ---------- Menu "Jogos" (lista pendente no cabeçalho) ---------- */
+.menu-jogos {
+  position: relative;
+}
+.mj-bt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.85rem;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--mu);
+  font-weight: 700;
+  font-size: 0.97rem;
+  line-height: inherit;
+  cursor: pointer;
+}
+.mj-bt svg {
+  width: 11px;
+  height: 11px;
+  transition: transform 0.15s;
+}
+.mj-bt:hover,
+.mj-bt[aria-expanded='true'] {
+  background: var(--pa2);
+  color: var(--fg);
+}
+.mj-bt[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.mj-lista {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  min-width: 15.5rem;
+  padding: 0.35rem;
+  background: var(--pa);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  box-shadow: var(--sh);
+}
+.mj-lista[hidden] {
+  display: none;
+}
+.ligacoes .mj-lista a {
+  display: block;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  color: var(--fg);
+  font-weight: 700;
+  font-size: 0.97rem;
+  white-space: nowrap;
+}
+.ligacoes .mj-lista a:hover,
+.ligacoes .mj-lista a:focus-visible {
+  background: var(--ac-suave);
+  color: var(--ac);
+}
