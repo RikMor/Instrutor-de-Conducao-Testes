@@ -369,4 +369,6 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-do],[data-
 document.addEventListener("change",e=>{const k=e.target.dataset.ch;if(!k)return;if(k=="thm"){$("#thl").innerHTML=thList(e.target.value);return}if(k=="ins")U.ins=+e.target.value;else U[k]=e.target.value;render();if(k=="q"){const q=$("#q");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}});
 try{S=JSON.parse(localStorage.getItem("simesc7"))}catch(e){}S=S||seed();
 render();
-</script></body></html>
+</script>
+<script src="js/simulador-ajuda.js"></script>
+</body></html>
