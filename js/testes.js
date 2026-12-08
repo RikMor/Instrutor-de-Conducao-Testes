@@ -233,7 +233,16 @@ ${mp ? '' : '<button class="btn p" id="go">Começar teste</button>'} <small id="
         document.querySelector('[name=tm]:checked').value === '1'
           ? Math.max(1, +$('#qm').value || 120) * 60000
           : 0;
-      S = { live: 1, qs: p.slice(0, n), ans: [], i: 0, t0: Date.now(), lim, imm: $('#qi').checked };
+      S = {
+        live: 1,
+        qs: p.slice(0, n),
+        ans: [],
+        i: 0,
+        t0: Date.now(),
+        lim,
+        imm: $('#qi').checked,
+        sel: new Set([...document.querySelectorAll('.tc:checked')].map((c) => +c.value)),
+      };
       history.pushState(null, '', '#/quiz/run');
       runView();
       scrollTo(0, 0);
@@ -330,14 +339,29 @@ function finish(auto) {
     n = S.qs.length - nul;
   main.innerHTML = `<h1 class="t">Resultado</h1>${auto ? '<p><b>O tempo terminou.</b></p>' : ''}<div class="res">${ok}/${n} <small>(${Math.round((ok / Math.max(n, 1)) * 100)}%)</small></div><p>Certas: ${ok} · Erradas: ${n - ok - un} · Por responder: ${un}${nul ? ' · Anuladas: ' + nul : ''} · Tempo: ${fmt(Math.min(used, S.lim || used))}</p>
 <p>${wr.length ? `<button class="btn p" id="rt">Refazer as erradas (${wr.length})</button>` : '<a class="btn p" href="#/solo">Novo teste</a>'}</p><div id="rv"></div>`;
+  // No fim o resumo vem sempre pela ordem original dos testes (teste e, dentro dele, nº da pergunta),
+  // mesmo que o teste tenha corrido com as perguntas baralhadas.
+  const orig = (q) => {
+      let best = [1e9, 0];
+      q.t.forEach((t, j) => {
+        const k = t * 1000 + q.p[j];
+        if ((!S.sel || S.sel.has(t)) && k < best[0] * 1000 + best[1]) best = [t, q.p[j]];
+      });
+      return best[0] === 1e9 ? [q.t[0], q.p[0]] : best;
+    },
+    okey = (q) => {
+      const [t, p] = orig(q);
+      return t * 1000 + p;
+    };
   const show = (all) =>
     ($('#rv').innerHTML =
       S.qs
         .map((q, i) => ({ q, i, a: S.ans[i] }))
         .filter((x) => all || (!an(x.q) && x.a !== x.q.a))
+        .sort((x, y) => okey(x.q) - okey(y.q))
         .map(
           ({ q, i, a }) =>
-            `<div class="ri"><b>${i + 1}.</b> <span class="qt">${esc(q.q)}</span>` +
+            `<div class="ri"><b>${orig(q)[1]}.</b> <small class="ot">${esc(T[orig(q)[0]].s)} — ${esc(T[orig(q)[0]].n)}</small> <span class="qt">${esc(q.q)}</span>` +
             q.o
               .map(
                 (o, k) =>
@@ -357,7 +381,7 @@ function finish(auto) {
         const j = (Math.random() * (i + 1)) | 0;
         [p[i], p[j]] = [p[j], p[i]];
       }
-      S = { live: 1, qs: p, ans: [], i: 0, t0: Date.now(), lim: S.lim, imm: S.imm };
+      S = { live: 1, qs: p, ans: [], i: 0, t0: Date.now(), lim: S.lim, imm: S.imm, sel: S.sel };
       history.pushState(null, '', '#/quiz/run');
       runView();
       scrollTo(0, 0);
