@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Apresentações — Instrutor de Condução</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/apresentacoes.css" />
+  </head>
+  <body>
+    <header class="topo">
+      <a class="marca" href="index.html">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" fill="#0b57b7" /><rect x="3.5" y="3.5" width="25" height="25" rx="5" fill="none" stroke="#fff" stroke-width="1.6" /><path d="M16 24V10m0 0-5 5m5-5 5 5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <span>Instrutor de Condução</span>
+      </a>
+      <nav class="ligacoes" aria-label="Principal">
+        <a href="manual.html">Manual</a>
+        <a href="testes.html">Testes</a>
+        <a href="apresentacoes.html" aria-current="page">Apresentações</a>
+        <a href="simulador.html">Simulador</a>
+        <div class="menu-jogos">
+          <button type="button" class="mj-bt" aria-expanded="false" aria-haspopup="true" aria-controls="mj-lista">
+            Jogos
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <div class="mj-lista" id="mj-lista" hidden>
+            <a href="Torre_das_Cartas.html">Torre do Código de Condução</a>
+            <a href="milionario.html">Quem quer ser milionário?</a>
+          </div>
+        </div>
+      </nav>
+    </header>
+    <div class="wrap"><main id="main"></main></div>
+    <script type="module">
+      import { iniciar } from './js/dados.js';
+      iniciar({ scripts: ['js/apresentacoes.js'] });
+    </script>
+    <script src="js/menu-jogos.js" defer></script>
+  </body>
+</html>
