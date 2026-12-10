@@ -242,3 +242,9 @@ input[type='radio'] {
   background: var(--ac-suave);
   color: var(--ac);
 }
+
+/* Cabeçalho com mais ligações: em ecrãs pequenos passa para a linha de baixo */
+@media (max-width: 760px) {
+  .topo { flex-wrap: wrap; }
+  .ligacoes { flex-wrap: wrap; }
+}
