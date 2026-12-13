@@ -8,6 +8,7 @@
    ========================================================================== */
 const MAX_PERGUNTAS = 100,
   MAX_ERROS = 20,
+  LIMITE_MS = 2 * 60 * 60 * 1000, // tempo limite: 2 horas
   Q = window.QS,
   T = window.TESTS,
   $ = (s) => document.querySelector(s),
@@ -42,6 +43,7 @@ function inicio() {
 <p class="bc">Todos os testes juntos num só exame.</p>
 <div class="ex"><p><b>${n} perguntas</b> tiradas ao acaso de todos os testes (${banco().length} perguntas no banco).</p>
 <p>Só podes errar <b>${MAX_ERROS}</b>: com ${MAX_ERROS} erros ou menos estás <b>aprovado</b>. As que ficarem por responder contam como erradas.</p>
+<p>Tens <b>2 horas</b> para fazer o exame; quando o tempo acabar, o exame termina sozinho e as perguntas por responder contam como erradas.</p>
 <p>A resposta certa só aparece no fim.</p></div>
 <p><button class="btn p" id="comecar">Começar o exame</button></p>`;
   $('#comecar').onclick = comecar;
@@ -67,28 +69,36 @@ function correr() {
   main.querySelectorAll('.opt').forEach((b) => (b.onclick = () => ((S.ans[S.i] = +b.dataset.o), correr())));
   $('#pv').onclick = () => (S.i--, correr());
   $('#nx').onclick = () => (ult ? terminar() : (S.i++, correr()));
-  $('#fin').onclick = terminar;
+  $('#fin').onclick = () => terminar();
   clearInterval(tm);
   tick();
   tm = setInterval(tick, 1000);
 }
 
+// Relógio: mostra o tempo que falta e termina o exame quando chega a zero.
 function tick() {
-  const t = $('#tm');
-  if (t && S) t.textContent = fmt(Date.now() - S.t0);
+  if (!S) return;
+  const resta = LIMITE_MS - (Date.now() - S.t0),
+    t = $('#tm');
+  if (resta <= 0) return terminar(true);
+  if (t) {
+    t.textContent = 'Resta ' + fmt(resta);
+    t.style.color = resta < 10 * 60 * 1000 ? 'var(--ko)' : '';
+    t.style.fontWeight = resta < 10 * 60 * 1000 ? '700' : '';
+  }
 }
 
-function terminar() {
+function terminar(auto) {
   const sem = S.qs.filter((q, i) => S.ans[i] == null).length;
-  if (sem && !confirm(`Tens ${sem} pergunta(s) por responder (contam como erradas). Terminar mesmo assim?`)) return;
+  if (!auto && sem && !confirm(`Tens ${sem} pergunta(s) por responder (contam como erradas). Terminar mesmo assim?`)) return;
   clearInterval(tm);
-  const gasto = Date.now() - S.t0,
+  const gasto = Math.min(Date.now() - S.t0, LIMITE_MS),
     certas = S.qs.filter((q, i) => S.ans[i] === q.a).length,
     erros = S.qs.length - certas,
     limite = Math.min(MAX_ERROS, Math.floor(S.qs.length * 0.2)),
     passou = erros <= limite,
     erradas = S.qs.map((q, i) => ({ q, a: S.ans[i] })).filter((x) => x.a !== x.q.a);
-  main.innerHTML = `<h1 class="t">Resultado do exame</h1>
+  main.innerHTML = `<h1 class="t">Resultado do exame</h1>${auto === true ? '<p><b>O tempo terminou (2 horas).</b></p>' : ''}
 <div class="res">${passou ? 'Aprovado' : 'Reprovado'} <small>(${erros} erro${erros === 1 ? '' : 's'} em ${S.qs.length}; máximo ${limite})</small></div>
 <p>Certas: ${certas} · Erradas: ${erros - sem}${sem ? ' · Por responder: ' + sem : ''} · Tempo: ${fmt(gasto)}</p>
 <p><button class="btn p" id="outro">Fazer outro exame</button></p>

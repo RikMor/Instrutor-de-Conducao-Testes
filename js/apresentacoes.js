@@ -47,58 +47,57 @@
   var $ = function (s) { return main.querySelector(s); };
 
   var CLASSE = { mec: 'd-mec', ped: 'd-ped', psi: 'd-psi' };
-  var NOME_CURTO = { mec: 'Mecânica', ped: 'Pedagogia', psi: 'Psicologia' };
-  var filtro = 'todas', pesquisa = '';
+  var NOME_CURTO = { mec: 'Mecânica', ped: 'Pedagogia', psi: 'Psicologia' }; // ordem dos cartões
+  var disc = null, pesquisa = ''; // disc = disciplina aberta (mec, ped, psi) ou null no ecrã das disciplinas
   var prefixo = function (a) { return a.id.split('-')[0]; };
   var texto = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var DESCRICAO = {
+    mec: 'Veículos pesados, motores, tacógrafos, travagem, legislação de transportes e conformidade ambiental.',
+    ped: 'Fundamentos da pedagogia, aprendizagem, planificação, métodos de ensino e avaliação.',
+    psi: 'Perceção, decisão e comportamento do condutor, álcool, fadiga e psicologia do risco.'
+  };
   // Texto de um slide: "Título\n\ncorpo" -> título a negrito e corpo por baixo.
   var formatar = function (n) {
     var k = String(n).indexOf('\n\n');
     return k < 0 ? texto(n) : '<b>' + texto(n.slice(0, k)) + '</b>' + texto(n.slice(k + 2));
   };
+  var daDisc = function (d) { return LISTA.filter(function (a) { return prefixo(a) === d; }); };
 
+  // Passo 1: cartões das disciplinas. Passo 2: as apresentações da disciplina escolhida.
   function lista() {
     ap = null;
-    main.classList.remove('modo-paginas');
+    main.className = '';
     var slides = LISTA.reduce(function (t, a) { return t + a.total; }, 0);
-    var discs = [];
-    LISTA.forEach(function (a) { if (discs.indexOf(prefixo(a)) < 0) discs.push(prefixo(a)); });
-    main.innerHTML = '<div class="ap-topo"><div><h1>Apresentações</h1><p>Os diapositivos de todas as aulas, com a explicação do que cada slide representa.</p></div>' +
-      '<div class="ap-num"><div><b>' + LISTA.length + '</b><span>apresentações</span></div><div><b>' + slides + '</b><span>diapositivos</span></div><div><b>' + discs.length + '</b><span>disciplinas</span></div></div></div>' +
-      '<div class="ap-filtros"><div class="ap-chips" id="chips"></div>' +
+    if (!disc) {
+      main.innerHTML = '<div class="ap-topo"><div><h1>Apresentações</h1><p>Escolhe a disciplina e depois a apresentação.</p></div>' +
+        '<div class="ap-num"><div><b>' + LISTA.length + '</b><span>apresentações</span></div><div><b>' + slides + '</b><span>diapositivos</span></div></div></div>' +
+        '<div class="ap-disciplinas">' + Object.keys(NOME_CURTO).map(function (d) {
+          var itens = daDisc(d), total = itens.reduce(function (t, a) { return t + a.total; }, 0);
+          return '<button type="button" class="ap-disc ' + CLASSE[d] + '" data-d="' + d + '"><span class="ap-disc-n">' + itens.length + '</span>' +
+            '<h2>' + texto(itens[0].disc) + '</h2><p>' + DESCRICAO[d] + '</p>' +
+            '<span class="ap-meta"><span>' + itens.length + ' apresentações · ' + total + ' diapositivos</span><span class="ap-ver">Escolher →</span></span></button>';
+        }).join('') + '</div>';
+      main.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { disc = b.dataset.d; pesquisa = ''; lista(); scrollTo(0, 0); }; });
+      return;
+    }
+    var itens = daDisc(disc);
+    main.className = CLASSE[disc];
+    main.innerHTML = '<div class="cabeca"><button class="btn voltar" id="voltar">← Disciplinas</button>' +
+      '<div class="tit"><small>Disciplina</small><h1>' + texto(itens[0].disc) + '</h1></div>' +
       '<input class="ap-pesq" id="pesq" type="search" placeholder="Procurar apresentação…" aria-label="Procurar apresentação"></div>' +
-      '<div id="grupos"></div>';
-    $('#chips').innerHTML = [['todas', 'Todas']].concat(discs.map(function (d) { return [d, NOME_CURTO[d]]; })).map(function (c) {
-      return '<button type="button" class="chip" data-f="' + c[0] + '" aria-pressed="' + (filtro === c[0]) + '">' + c[1] + '</button>';
-    }).join('');
-    $('#pesq').value = pesquisa;
-    $('#chips').onclick = function (e) {
-      var b = e.target.closest('[data-f]');
-      if (!b) return;
-      filtro = b.dataset.f;
-      $('#chips').querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.f === filtro); });
-      grupos();
-    };
+      '<div class="ap-grelha" id="grupos"></div>';
+    $('#voltar').onclick = function () { disc = null; lista(); scrollTo(0, 0); };
     $('#pesq').oninput = function () { pesquisa = this.value; grupos(); };
     grupos();
   }
 
   function grupos() {
-    var q = pesquisa.trim().toLowerCase(), html = '';
-    var vistas = LISTA.filter(function (a) {
-      return (filtro === 'todas' || prefixo(a) === filtro) && (!q || (a.titulo + ' ' + a.disc + ' ' + a.num).toLowerCase().indexOf(q) >= 0);
-    });
-    var discs = [];
-    vistas.forEach(function (a) { if (discs.indexOf(a.disc) < 0) discs.push(a.disc); });
-    discs.forEach(function (d) {
-      var itens = vistas.filter(function (a) { return a.disc === d; });
-      html += '<section class="ap-grupo ' + CLASSE[prefixo(itens[0])] + '"><h2><i></i>' + texto(d) + '<small>' + itens.length + ' apresentações</small></h2><div class="ap-grelha">' +
-        itens.map(function (a) {
-          return '<button type="button" class="ap-card" data-id="' + a.id + '"><span class="ap-n">' + a.num + '</span><h3>' + texto(a.titulo) + '</h3>' +
-            '<span class="ap-meta"><span>' + a.total + ' diapositivos</span><span class="ap-ver">Abrir →</span></span></button>';
-        }).join('') + '</div></section>';
-    });
-    $('#grupos').innerHTML = html || '<p class="ap-vazio">Nenhuma apresentação encontrada.</p>';
+    var q = pesquisa.trim().toLowerCase();
+    var itens = daDisc(disc).filter(function (a) { return !q || (a.titulo + ' ' + a.num).toLowerCase().indexOf(q) >= 0; });
+    $('#grupos').innerHTML = itens.map(function (a) {
+      return '<button type="button" class="ap-card" data-id="' + a.id + '"><span class="ap-n">' + a.num + '</span><h3>' + texto(a.titulo) + '</h3>' +
+        '<span class="ap-meta"><span>' + a.total + ' diapositivos</span><span class="ap-ver">Abrir →</span></span></button>';
+    }).join('') || '<p class="ap-vazio">Nenhuma apresentação encontrada.</p>';
     $('#grupos').querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { abrir(b.dataset.id, 0); }; });
   }
 
@@ -107,7 +106,7 @@
     if (!ap) return lista();
     inicio = Date.now();
     main.className = CLASSE[prefixo(ap)];
-    main.innerHTML = '<div class="cabeca so-orador"><button class="btn voltar" id="sair">← Todas</button>' +
+    main.innerHTML = '<div class="cabeca so-orador"><button class="btn voltar" id="sair">← Apresentações</button>' +
       '<div class="tit"><small>' + texto(ap.disc) + ' · Apresentação ' + ap.num + '</small><h1>' + texto(ap.titulo) + '</h1></div></div>' +
       '<div class="visor"><div><div class="palco"><img alt=""></div><div class="progresso"><i id="prog"></i></div>' +
       '<div class="barra so-orador"><button class="btn" id="ant">← Anterior</button><button class="btn p" id="seg">Seguinte →</button>' +
@@ -124,7 +123,7 @@
       $('#cheio').onclick = function () { $('.palco').requestFullscreen(); };
       $('#janela').onclick = function () { window.open('apresentacoes.html?publico=1&ap=' + ap.id + '&n=' + i, 'publico'); };
       $('#paginas').onclick = function () { paginas(!main.classList.contains('modo-paginas')); };
-      $('#sair').onclick = function () { main.className = ''; lista(); };
+      $('#sair').onclick = function () { disc = prefixo(ap); lista(); };
     }
     ir(n);
   }

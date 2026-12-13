@@ -15,7 +15,7 @@
 .chip { min-height: 38px; padding: .3rem .95rem; border: 1.5px solid transparent; border-radius: 99px; background: var(--pa2); color: var(--mu); font-weight: 700; font-size: .95rem; cursor: pointer; }
 .chip:hover { color: var(--fg); }
 .chip[aria-pressed='true'] { background: var(--ac); color: var(--ac-fg); }
-.ap-pesq { flex: 0 1 17rem; min-height: 38px; padding: .3rem .9rem; border: 1.5px solid var(--bd); border-radius: 99px; background: var(--bg); }
+.ap-pesq { flex: 0 1 17rem; margin-left: auto; min-height: 38px; padding: .3rem .9rem; border: 1.5px solid var(--bd); border-radius: 99px; background: var(--bg); }
 .ap-pesq:focus-visible { outline-offset: 0; }
 
 .ap-grupo { margin-bottom: 2.2rem; }
@@ -36,6 +36,16 @@
 .d-ped { --cor: #b4540a; }
 .d-psi { --cor: #0f7b6c; }
 @media (prefers-color-scheme: dark) { .d-mec { --cor: #6aa8ff; } .d-ped { --cor: #f0a35e; } .d-psi { --cor: #4fd1b8; } }
+
+/* Cartões das disciplinas */
+.ap-disciplinas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.2rem; }
+.ap-disc { display: flex; flex-direction: column; gap: .6rem; padding: 1.5rem 1.5rem 1.3rem; border: 1.5px solid var(--bd); border-top: 6px solid var(--cor); border-radius: var(--r); background: var(--pa); color: inherit; text-align: left; cursor: pointer; transition: border-color .12s, box-shadow .12s, transform .12s; }
+.ap-disc:hover { border-color: var(--cor); box-shadow: var(--sh); transform: translateY(-3px); }
+.ap-disc .ap-disc-n { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; width: 3.4rem; height: 3.4rem; border-radius: 14px; background: color-mix(in srgb, var(--cor) 14%, transparent); color: var(--cor); font: 800 1.6rem var(--titulos); }
+.ap-disc h2 { margin: .3rem 0 0; font-size: 1.45rem; font-weight: 800; line-height: 1.25; }
+.ap-disc p { margin: 0; color: var(--mu); font-size: 1rem; line-height: 1.5; }
+.ap-disc .ap-meta { margin-top: auto; padding-top: .8rem; display: flex; justify-content: space-between; align-items: center; gap: .5rem; color: var(--mu); font-size: .93rem; }
+.ap-disc .ap-ver { color: var(--cor); font-weight: 700; white-space: nowrap; }
 
 /* ---------- Ecrã do orador ---------- */
 .cabeca { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1rem; margin-bottom: 1rem; }
