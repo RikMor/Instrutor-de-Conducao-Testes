@@ -327,7 +327,7 @@
         segmentos(T.p).forEach(function (c) {
           var tok = {}, rs = radicais(T.p.slice(c[0], c[1]));
           rs.forEach(function (r) { if (!tok[r]) { tok[r] = 1; df[r] = (df[r] || 0) + 1; } });
-          segs.push({ n: n.id, a: c[0], b: c[1], tok: tok, len: rs.length });
+          segs.push({ n: n.id, m: m.id, ns: n.s || '', a: c[0], b: c[1], tok: tok, len: rs.length });
         });
       });
     });
@@ -335,7 +335,10 @@
     return { segs: segs, idf: function (r) { return Math.log(1 + N / (1 + (df[r] || 0))); } };
   }
   // Devolve as melhores frases, da melhor para a pior: [{ n: id da nota, a, b, s: pontos 0..1 }].
+  // P.m (opcional) = módulos onde procurar, separados por vírgula; P.d = disciplina, para só usar os resumos das aulas dessa disciplina.
   function procurar(P, ix) {
+    var so = P.m ? P.m.split(',') : null;
+    var cand = !so ? ix.segs : ix.segs.filter(function (g) { return so.indexOf(g.m) >= 0 && (g.m !== 'aulas' || !P.d || g.ns === P.d); });
     var Q = {}, certa = radicais(P.r || '');
     var juntar = function (rs, w) { rs.forEach(function (r) { if (!(Q[r] >= w)) Q[r] = w; }); };
     juntar(radicais(P.e || ''), 1); juntar(radicais(P.p || ''), 1.5); juntar(certa, 3);
@@ -345,7 +348,7 @@
     Object.keys(A).forEach(function (r) { totA += ix.idf(r); });
     if (!totQ) return [];
     var frase = norm(P.r || '').replace(/[^a-z0-9 ]+/g, ' ').replace(/ +/g, ' ').trim();
-    var res = ix.segs.map(function (g) {
+    var res = cand.map(function (g) {
       var q = 0, a = 0;
       Object.keys(g.tok).forEach(function (r) { if (Q[r]) q += Q[r] * ix.idf(r); if (A[r]) a += ix.idf(r); });
       if (!q) return null;

@@ -61,6 +61,19 @@
     var k = String(n).indexOf('\n\n');
     return k < 0 ? texto(n) : '<b>' + texto(n.slice(0, k)) + '</b>' + texto(n.slice(k + 2));
   };
+  // Ligação "Onde fica no manual": usa a procura do manual (rota achar), com o título do slide e a explicação,
+  // e abre a nota do manual mais parecida com a frase destacada (botão tratado por js/ver-manual.js).
+  // Onde procurar no manual: só os módulos e os resumos de aulas da disciplina da apresentação.
+  var ONDE_PROCURAR = { mec: 'mecanica,aulas', ped: 'pedagogia,aulas', psi: 'psicologia,aulas' };
+  var ondeNoManual = function (n) {
+    var k = String(n).indexOf('\n\n'), tit = k < 0 ? '' : n.slice(0, k), corpo = k < 0 ? String(n) : n.slice(k + 2);
+    if (tit === 'Título') tit = ap.titulo;
+    var u = function (c, v) { return c + '=' + encodeURIComponent(v); };
+    return 'achar?' + [u('p', ap.titulo), u('r', tit), u('e', corpo.slice(0, 400)), u('m', ONDE_PROCURAR[prefixo(ap)]), u('d', ap.disc)].join('&');
+  };
+  var botaoManual = function (n, id) {
+    return '<button type="button" class="btn vm-btn"' + (id ? ' id="' + id + '"' : '') + ' data-vm="' + texto(ondeNoManual(n)) + '">📖 Onde fica no manual</button>';
+  };
   var daDisc = function (d) { return LISTA.filter(function (a) { return prefixo(a) === d; }); };
 
   // Passo 1: cartões das disciplinas. Passo 2: as apresentações da disciplina escolhida.
@@ -113,7 +126,7 @@
       '<strong id="num"></strong><span id="tempo">0:00</span><span class="sep"></span>' +
       '<button class="btn" id="cheio">Ecrã inteiro</button><button class="btn" id="janela">Ecrã do público</button>' +
       '<button class="btn" id="paginas">Ver em páginas</button></div></div>' +
-      '<aside class="lateral so-orador"><div class="painel"><h2>O que representa</h2><p class="guiao" id="guiao"></p></div>' +
+      '<aside class="lateral so-orador"><div class="painel"><h2>O que representa</h2><p class="guiao" id="guiao"></p><p class="onde" id="onde" hidden></p></div>' +
       '<div class="painel detalhe"><h2>A seguir</h2><img class="seguinte" id="prox" alt="Diapositivo seguinte"><p class="fim" id="fim" hidden>Último diapositivo.</p></div></aside></div>' +
       '<div class="vista" id="vista" hidden></div>';
     $('.palco').onclick = function () { ir(i + 1); };
@@ -166,7 +179,7 @@
       img.alt = 'Diapositivo ' + (n + 1);
       img.src = 'data:image/webp;base64,' + d.img;
       f.querySelector('.pg-img').prepend(img);
-      f.querySelector('figcaption').innerHTML = formatar(d.n);
+      f.querySelector('figcaption').innerHTML = formatar(d.n) + '<span class="onde">' + botaoManual(d.n) + '</span>';
     }, function () { f.querySelector('figcaption').textContent = 'Não foi possível carregar este diapositivo.'; });
   }
 
@@ -180,6 +193,8 @@
       $('.palco img').src = 'data:image/webp;base64,' + d.img;
       $('.palco img').alt = 'Diapositivo ' + (i + 1);
       $('#guiao').innerHTML = formatar(d.n);
+      $('#onde').innerHTML = botaoManual(d.n);
+      $('#onde').hidden = false;
       $('#num').textContent = (i + 1) + ' / ' + ap.total;
       $('#prog').style.width = ((i + 1) / ap.total * 100) + '%';
     }, function () { $('#guiao').textContent = 'Não foi possível carregar este diapositivo. Confirma que a apresentação foi enviada para o Firebase.'; });

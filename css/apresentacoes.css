@@ -98,3 +98,8 @@ body.publico .palco { height: 100vh; aspect-ratio: auto; border-radius: 0; box-s
 .modo-paginas .palco, .modo-paginas .progresso, .modo-paginas .lateral, .modo-paginas #ant, .modo-paginas #seg,
 .modo-paginas #num, .modo-paginas #cheio, .modo-paginas #janela { display: none; }
 .modo-paginas .barra { margin-bottom: 1rem; }
+
+/* Ligação ao manual (botão .vm-btn vem de ver-manual.css) */
+.onde { margin: .9rem 0 0; }
+.onde .btn { min-height: 40px; padding: .3rem .9rem; font-size: .95rem; }
+.pagina figcaption .onde { display: block; }
