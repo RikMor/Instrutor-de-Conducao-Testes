@@ -46,31 +46,77 @@
   var dados = function (n) { return window.DADOS.modulo('ap-' + ap.id + '-' + String(n + 1).padStart(2, '0')); };
   var $ = function (s) { return main.querySelector(s); };
 
+  var CLASSE = { mec: 'd-mec', ped: 'd-ped', psi: 'd-psi' };
+  var NOME_CURTO = { mec: 'Mecânica', ped: 'Pedagogia', psi: 'Psicologia' };
+  var filtro = 'todas', pesquisa = '';
+  var prefixo = function (a) { return a.id.split('-')[0]; };
+  var texto = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  // Texto de um slide: "Título\n\ncorpo" -> título a negrito e corpo por baixo.
+  var formatar = function (n) {
+    var k = String(n).indexOf('\n\n');
+    return k < 0 ? texto(n) : '<b>' + texto(n.slice(0, k)) + '</b>' + texto(n.slice(k + 2));
+  };
+
   function lista() {
     ap = null;
     main.classList.remove('modo-paginas');
-    var grupos = [];
-    LISTA.forEach(function (a) { if (grupos.indexOf(a.disc) < 0) grupos.push(a.disc); });
-    main.innerHTML = '<h1>Apresentações</h1>' + grupos.map(function (g) {
-      return '<h2>' + g + '</h2>' + LISTA.filter(function (a) { return a.disc === g; }).map(function (a) {
-        return '<div class="acoes"><button class="btn p" data-id="' + a.id + '">Apresentação ' + a.num + ' — ' + a.titulo + '</button><span>' + a.total + ' diapositivos</span></div>';
-      }).join('');
+    var slides = LISTA.reduce(function (t, a) { return t + a.total; }, 0);
+    var discs = [];
+    LISTA.forEach(function (a) { if (discs.indexOf(prefixo(a)) < 0) discs.push(prefixo(a)); });
+    main.innerHTML = '<div class="ap-topo"><div><h1>Apresentações</h1><p>Os diapositivos de todas as aulas, com a explicação do que cada slide representa.</p></div>' +
+      '<div class="ap-num"><div><b>' + LISTA.length + '</b><span>apresentações</span></div><div><b>' + slides + '</b><span>diapositivos</span></div><div><b>' + discs.length + '</b><span>disciplinas</span></div></div></div>' +
+      '<div class="ap-filtros"><div class="ap-chips" id="chips"></div>' +
+      '<input class="ap-pesq" id="pesq" type="search" placeholder="Procurar apresentação…" aria-label="Procurar apresentação"></div>' +
+      '<div id="grupos"></div>';
+    $('#chips').innerHTML = [['todas', 'Todas']].concat(discs.map(function (d) { return [d, NOME_CURTO[d]]; })).map(function (c) {
+      return '<button type="button" class="chip" data-f="' + c[0] + '" aria-pressed="' + (filtro === c[0]) + '">' + c[1] + '</button>';
     }).join('');
-    main.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { abrir(b.dataset.id, 0); }; });
+    $('#pesq').value = pesquisa;
+    $('#chips').onclick = function (e) {
+      var b = e.target.closest('[data-f]');
+      if (!b) return;
+      filtro = b.dataset.f;
+      $('#chips').querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.f === filtro); });
+      grupos();
+    };
+    $('#pesq').oninput = function () { pesquisa = this.value; grupos(); };
+    grupos();
+  }
+
+  function grupos() {
+    var q = pesquisa.trim().toLowerCase(), html = '';
+    var vistas = LISTA.filter(function (a) {
+      return (filtro === 'todas' || prefixo(a) === filtro) && (!q || (a.titulo + ' ' + a.disc + ' ' + a.num).toLowerCase().indexOf(q) >= 0);
+    });
+    var discs = [];
+    vistas.forEach(function (a) { if (discs.indexOf(a.disc) < 0) discs.push(a.disc); });
+    discs.forEach(function (d) {
+      var itens = vistas.filter(function (a) { return a.disc === d; });
+      html += '<section class="ap-grupo ' + CLASSE[prefixo(itens[0])] + '"><h2><i></i>' + texto(d) + '<small>' + itens.length + ' apresentações</small></h2><div class="ap-grelha">' +
+        itens.map(function (a) {
+          return '<button type="button" class="ap-card" data-id="' + a.id + '"><span class="ap-n">' + a.num + '</span><h3>' + texto(a.titulo) + '</h3>' +
+            '<span class="ap-meta"><span>' + a.total + ' diapositivos</span><span class="ap-ver">Abrir →</span></span></button>';
+        }).join('') + '</div></section>';
+    });
+    $('#grupos').innerHTML = html || '<p class="ap-vazio">Nenhuma apresentação encontrada.</p>';
+    $('#grupos').querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { abrir(b.dataset.id, 0); }; });
   }
 
   function abrir(id, n) {
     ap = LISTA.find(function (a) { return a.id === id; });
     if (!ap) return lista();
     inicio = Date.now();
-    main.classList.remove('modo-paginas');
-    main.innerHTML = '<div class="palco"><img alt=""></div><div class="so-orador">' +
-      '<div class="acoes"><button class="btn" id="ant">Anterior</button><button class="btn p" id="seg">Seguinte</button>' +
-      '<strong id="num"></strong><span id="tempo">0:00</span>' +
-      '<button class="btn" id="cheio">Ecrã inteiro</button><button class="btn" id="janela">Abrir ecrã do público</button>' +
-      '<button class="btn" id="paginas">Ver em páginas</button><button class="btn" id="sair">Sair</button></div>' +
-      '<div class="detalhe"><h2>O que representa</h2><p class="guiao" id="guiao"></p><h2>A seguir</h2><img class="seguinte" id="prox" alt="Diapositivo seguinte"></div>' +
-      '<div class="vista" id="vista" hidden></div></div>';
+    main.className = CLASSE[prefixo(ap)];
+    main.innerHTML = '<div class="cabeca so-orador"><button class="btn voltar" id="sair">← Todas</button>' +
+      '<div class="tit"><small>' + texto(ap.disc) + ' · Apresentação ' + ap.num + '</small><h1>' + texto(ap.titulo) + '</h1></div></div>' +
+      '<div class="visor"><div><div class="palco"><img alt=""></div><div class="progresso"><i id="prog"></i></div>' +
+      '<div class="barra so-orador"><button class="btn" id="ant">← Anterior</button><button class="btn p" id="seg">Seguinte →</button>' +
+      '<strong id="num"></strong><span id="tempo">0:00</span><span class="sep"></span>' +
+      '<button class="btn" id="cheio">Ecrã inteiro</button><button class="btn" id="janela">Ecrã do público</button>' +
+      '<button class="btn" id="paginas">Ver em páginas</button></div></div>' +
+      '<aside class="lateral so-orador"><div class="painel"><h2>O que representa</h2><p class="guiao" id="guiao"></p></div>' +
+      '<div class="painel detalhe"><h2>A seguir</h2><img class="seguinte" id="prox" alt="Diapositivo seguinte"><p class="fim" id="fim" hidden>Último diapositivo.</p></div></aside></div>' +
+      '<div class="vista" id="vista" hidden></div>';
     $('.palco').onclick = function () { ir(i + 1); };
     if (!publico) {
       $('#ant').onclick = function () { ir(i - 1); };
@@ -78,7 +124,7 @@
       $('#cheio').onclick = function () { $('.palco').requestFullscreen(); };
       $('#janela').onclick = function () { window.open('apresentacoes.html?publico=1&ap=' + ap.id + '&n=' + i, 'publico'); };
       $('#paginas').onclick = function () { paginas(!main.classList.contains('modo-paginas')); };
-      $('#sair').onclick = lista;
+      $('#sair').onclick = function () { main.className = ''; lista(); };
     }
     ir(n);
   }
@@ -121,7 +167,7 @@
       img.alt = 'Diapositivo ' + (n + 1);
       img.src = 'data:image/webp;base64,' + d.img;
       f.querySelector('.pg-img').prepend(img);
-      f.querySelector('figcaption').textContent = d.n;
+      f.querySelector('figcaption').innerHTML = formatar(d.n);
     }, function () { f.querySelector('figcaption').textContent = 'Não foi possível carregar este diapositivo.'; });
   }
 
@@ -134,11 +180,13 @@
       if (atual !== i || !ap) return;
       $('.palco img').src = 'data:image/webp;base64,' + d.img;
       $('.palco img').alt = 'Diapositivo ' + (i + 1);
-      $('#guiao').textContent = d.n;
+      $('#guiao').innerHTML = formatar(d.n);
       $('#num').textContent = (i + 1) + ' / ' + ap.total;
+      $('#prog').style.width = ((i + 1) / ap.total * 100) + '%';
     }, function () { $('#guiao').textContent = 'Não foi possível carregar este diapositivo. Confirma que a apresentação foi enviada para o Firebase.'; });
     if (i + 1 < ap.total) dados(i + 1).then(function (d) { if (atual === i && ap) $('#prox').src = 'data:image/webp;base64,' + d.img; }, function () {});
-    else $('#prox').removeAttribute('src');
+    else { $('#prox').removeAttribute('src'); }
+    $('#fim').hidden = i + 1 < ap.total;
   }
 
   canal.onmessage = function (e) {
@@ -151,7 +199,7 @@
     if (e.key === 'f') $('.palco').requestFullscreen();
   });
   setInterval(function () {
-    var t = ap && $('#tempo');
+    var t = ap && main.querySelector('#tempo');
     if (!t) return;
     var s = Math.floor((Date.now() - inicio) / 1000);
     t.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');

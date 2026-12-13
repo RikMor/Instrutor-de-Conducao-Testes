@@ -1,23 +1,90 @@
-.wrap { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem; }
-.acoes { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .8rem 0; }
-.palco { position: relative; background: #000; aspect-ratio: 1376 / 768; cursor: pointer; }
-.palco img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.palco:fullscreen { aspect-ratio: auto; }
-.guiao { white-space: pre-line; padding: 1rem 1.2rem; background: var(--pa); border: 1px solid var(--bd); border-radius: var(--r); font-size: 1.15rem; }
-.seguinte { width: 220px; max-width: 100%; display: block; }
-body.publico { background: #000; }
-body.publico .topo { display: none; }
-body.publico .wrap { max-width: none; padding: 0; }
-body.publico .palco { height: 100vh; aspect-ratio: auto; }
-body.publico .so-orador { display: none; }
+/* apresentacoes.css — lista de apresentações e ecrã do orador. Usa as variáveis de base.css. */
+.wrap { max-width: 1240px; margin: 0 auto; padding: 1.6rem 1.2rem 3rem; }
 
-/* Vista em páginas (como um PDF, de cima para baixo) */
+/* ---------- Lista ---------- */
+.ap-topo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1.4rem; }
+.ap-topo h1 { margin: 0 0 .3rem; font-weight: 800; font-size: clamp(1.9rem, 4.5vw, 2.6rem); letter-spacing: -.01em; }
+.ap-topo p { margin: 0; color: var(--mu); font-size: 1.08rem; }
+.ap-num { display: flex; gap: .6rem; }
+.ap-num div { min-width: 5.6rem; padding: .55rem .9rem; border: 1px solid var(--bd); border-radius: 12px; background: var(--pa); text-align: center; }
+.ap-num b { display: block; font: 800 1.5rem/1.1 var(--titulos); color: var(--ac); }
+.ap-num span { color: var(--mu); font-size: .85rem; }
+
+.ap-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: 1.8rem; padding: .7rem; border: 1px solid var(--bd); border-radius: var(--r); background: var(--pa); }
+.ap-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-right: auto; }
+.chip { min-height: 38px; padding: .3rem .95rem; border: 1.5px solid transparent; border-radius: 99px; background: var(--pa2); color: var(--mu); font-weight: 700; font-size: .95rem; cursor: pointer; }
+.chip:hover { color: var(--fg); }
+.chip[aria-pressed='true'] { background: var(--ac); color: var(--ac-fg); }
+.ap-pesq { flex: 0 1 17rem; min-height: 38px; padding: .3rem .9rem; border: 1.5px solid var(--bd); border-radius: 99px; background: var(--bg); }
+.ap-pesq:focus-visible { outline-offset: 0; }
+
+.ap-grupo { margin-bottom: 2.2rem; }
+.ap-grupo h2 { display: flex; align-items: center; gap: .7rem; margin: 0 0 .9rem; font-size: 1.3rem; font-weight: 800; }
+.ap-grupo h2 i { flex: none; width: 6px; height: 1.5rem; border-radius: 3px; background: var(--cor); }
+.ap-grupo h2 small { margin-left: auto; color: var(--mu); font: 400 .95rem var(--fonte); }
+.ap-grelha { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 1rem; }
+
+.ap-card { position: relative; display: flex; flex-direction: column; gap: .5rem; padding: 1.1rem 1.15rem 1rem; border: 1.5px solid var(--bd); border-radius: var(--r); border-top: 5px solid var(--cor); background: var(--pa); color: inherit; text-align: left; cursor: pointer; transition: border-color .12s, box-shadow .12s, transform .12s; }
+.ap-card:hover { border-color: var(--cor); box-shadow: var(--sh); transform: translateY(-2px); }
+.ap-card .ap-n { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; min-width: 2.2rem; height: 2.2rem; padding: 0 .55rem; border-radius: 10px; background: color-mix(in srgb, var(--cor) 14%, transparent); color: var(--cor); font: 800 1.05rem var(--titulos); }
+.ap-card h3 { margin: 0; font-size: 1.1rem; font-weight: 800; line-height: 1.3; }
+.ap-card .ap-meta { margin-top: auto; padding-top: .4rem; display: flex; justify-content: space-between; align-items: center; color: var(--mu); font-size: .93rem; }
+.ap-card .ap-ver { color: var(--cor); font-weight: 700; }
+.ap-vazio { padding: 2rem; border: 1.5px dashed var(--bd); border-radius: var(--r); color: var(--mu); text-align: center; }
+
+.d-mec { --cor: #0b57b7; }
+.d-ped { --cor: #b4540a; }
+.d-psi { --cor: #0f7b6c; }
+@media (prefers-color-scheme: dark) { .d-mec { --cor: #6aa8ff; } .d-ped { --cor: #f0a35e; } .d-psi { --cor: #4fd1b8; } }
+
+/* ---------- Ecrã do orador ---------- */
+.cabeca { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1rem; margin-bottom: 1rem; }
+.cabeca .voltar { min-height: 40px; padding: .3rem .9rem; }
+.cabeca .tit { min-width: 0; margin-right: auto; }
+.cabeca .tit small { display: block; color: var(--cor); font-weight: 700; font-size: .88rem; letter-spacing: .02em; }
+.cabeca .tit h1 { margin: 0; font-size: clamp(1.15rem, 2.6vw, 1.55rem); font-weight: 800; }
+
+.visor { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.2rem; align-items: start; }
+.palco { position: relative; overflow: hidden; border-radius: var(--r); background: #000; box-shadow: var(--sh); aspect-ratio: 1376 / 768; cursor: pointer; }
+.palco img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.palco:fullscreen { aspect-ratio: auto; border-radius: 0; }
+.progresso { height: 6px; margin-top: .7rem; border-radius: 3px; background: var(--pa2); overflow: hidden; }
+.progresso i { display: block; height: 100%; width: 0; background: var(--cor); transition: width .2s; }
+
+.barra { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .8rem; padding: .6rem; border: 1px solid var(--bd); border-radius: var(--r); background: var(--pa); }
+.barra .sep { flex: 1; }
+.barra .btn { min-height: 40px; padding: .3rem .9rem; font-size: .95rem; }
+.barra strong { min-width: 4.4rem; text-align: center; font-variant-numeric: tabular-nums; }
+.barra #tempo { padding: .2rem .7rem; border-radius: 99px; background: var(--pa2); color: var(--mu); font-variant-numeric: tabular-nums; font-size: .93rem; }
+
+.lateral { display: grid; gap: 1rem; }
+.painel { padding: 1.1rem 1.2rem; border: 1px solid var(--bd); border-radius: var(--r); background: var(--pa); }
+.painel h2 { margin: 0 0 .6rem; color: var(--mu); font: 800 .8rem var(--titulos); letter-spacing: .08em; text-transform: uppercase; }
+.guiao { margin: 0; font-size: 1.04rem; line-height: 1.6; white-space: pre-line; }
+.guiao b { display: block; margin-bottom: .45rem; font: 800 1.2rem/1.25 var(--titulos); color: var(--fg); }
+.seguinte { display: block; width: 100%; border-radius: 10px; border: 1px solid var(--bd); }
+.seguinte:not([src]) { display: none; }
+.fim { margin: 0; color: var(--mu); }
+
+@media (max-width: 960px) { .visor { grid-template-columns: 1fr; } }
+
+/* Ecrã do público: só o slide */
+body.publico { background: #000; }
+body.publico .topo, body.publico .cabeca, body.publico .progresso, body.publico .so-orador { display: none; }
+body.publico .wrap { max-width: none; padding: 0; }
+body.publico .visor { display: block; }
+body.publico .palco { height: 100vh; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+
+/* ---------- Vista em páginas (como um PDF, de cima para baixo) ---------- */
 .vista { display: grid; gap: 1.2rem; max-width: 900px; margin: 0 auto; }
 .vista[hidden] { display: none; }
-.pagina { margin: 0; background: var(--pa); border: 1px solid var(--bd); border-radius: var(--r); overflow: hidden; }
+.pagina { margin: 0; background: var(--pa); border: 1px solid var(--bd); border-radius: var(--r); overflow: hidden; box-shadow: var(--sh); }
 .pg-img { position: relative; background: #000; aspect-ratio: 1376 / 768; cursor: pointer; }
 .pg-img img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .pg-num { position: absolute; right: .6rem; bottom: .5rem; z-index: 1; background: rgba(0, 0, 0, .65); color: #fff; font-size: .85rem; padding: .1rem .5rem; border-radius: .4rem; }
-.pagina figcaption { white-space: pre-line; padding: .8rem 1rem; font-size: 1.05rem; }
-.modo-paginas .palco, .modo-paginas .detalhe, .modo-paginas #ant, .modo-paginas #seg,
+.pagina figcaption { white-space: pre-line; padding: .9rem 1.1rem; font-size: 1.04rem; line-height: 1.6; }
+.pagina figcaption b { display: block; margin-bottom: .3rem; font: 800 1.1rem var(--titulos); }
+.modo-paginas .visor { display: block; }
+.modo-paginas .palco, .modo-paginas .progresso, .modo-paginas .lateral, .modo-paginas #ant, .modo-paginas #seg,
 .modo-paginas #num, .modo-paginas #cheio, .modo-paginas #janela { display: none; }
+.modo-paginas .barra { margin-bottom: 1rem; }
