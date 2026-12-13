@@ -1,0 +1,111 @@
+/* ==========================================================================
+   exame.js  —  página "Exame"
+   --------------------------------------------------------------------------
+   Junta todos os testes num só: tira ao acaso até 100 perguntas de todo o banco
+   (QS, vindo do Firestore) e só se pode errar 20. Não mostra a resposta certa
+   durante o exame; no fim mostra o resultado e as perguntas erradas.
+   Ficam de fora as perguntas anuladas e as sem correção oficial (q.u).
+   ========================================================================== */
+const MAX_PERGUNTAS = 100,
+  MAX_ERROS = 20,
+  Q = window.QS,
+  T = window.TESTS,
+  $ = (s) => document.querySelector(s),
+  main = $('#main');
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const fmt = (ms) => {
+  const s = Math.floor(ms / 1000);
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+};
+const man = (q) => (window.VerManual ? window.VerManual.btn(q) : '');
+
+let S = null, // exame em curso: { qs, ans, i, t0 }
+  tm = null;
+
+// Perguntas que podem sair no exame (cada pergunta conta uma vez, mesmo que esteja em vários testes).
+const banco = () => Q.filter((q) => q.a >= 0 && !q.u);
+
+function baralhar(l) {
+  const p = l.slice();
+  for (let i = p.length - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    [p[i], p[j]] = [p[j], p[i]];
+  }
+  return p;
+}
+
+function inicio() {
+  clearInterval(tm);
+  const n = Math.min(MAX_PERGUNTAS, banco().length);
+  main.innerHTML = `<h1 class="t">Exame — Instrutor de Condução</h1>
+<p class="bc">Todos os testes juntos num só exame.</p>
+<div class="ex"><p><b>${n} perguntas</b> tiradas ao acaso de todos os testes (${banco().length} perguntas no banco).</p>
+<p>Só podes errar <b>${MAX_ERROS}</b>: com ${MAX_ERROS} erros ou menos estás <b>aprovado</b>. As que ficarem por responder contam como erradas.</p>
+<p>A resposta certa só aparece no fim.</p></div>
+<p><button class="btn p" id="comecar">Começar o exame</button></p>`;
+  $('#comecar').onclick = comecar;
+}
+
+function comecar() {
+  S = { qs: baralhar(banco()).slice(0, MAX_PERGUNTAS), ans: [], i: 0, t0: Date.now() };
+  correr();
+  scrollTo(0, 0);
+}
+
+function correr() {
+  const q = S.qs[S.i],
+    a = S.ans[S.i],
+    ult = S.i === S.qs.length - 1;
+  main.innerHTML =
+    `<div class="qbar"><b>Pergunta ${S.i + 1}/${S.qs.length}</b><span class="tm" id="tm"></span><button class="btn" id="fin">Terminar</button></div>
+<div class="nav">${S.qs.map((_, i) => `<button data-i="${i}" class="${S.ans[i] != null ? 'd' : ''} ${i === S.i ? 'c' : ''}">${i + 1}</button>`).join('')}</div>
+<div class="qt">${esc(q.q)}</div>` +
+    q.o.map((o, i) => `<button class="opt ${a === i ? 's' : ''}" data-o="${i}"><b>${String.fromCharCode(97 + i)})</b> ${esc(o)}</button>`).join('') +
+    `<p><button class="btn" id="pv" ${S.i ? '' : 'disabled'}>← Anterior</button> <button class="btn p" id="nx">${ult ? 'Terminar' : 'Seguinte →'}</button></p>`;
+  main.querySelectorAll('.nav button').forEach((b) => (b.onclick = () => ((S.i = +b.dataset.i), correr())));
+  main.querySelectorAll('.opt').forEach((b) => (b.onclick = () => ((S.ans[S.i] = +b.dataset.o), correr())));
+  $('#pv').onclick = () => (S.i--, correr());
+  $('#nx').onclick = () => (ult ? terminar() : (S.i++, correr()));
+  $('#fin').onclick = terminar;
+  clearInterval(tm);
+  tick();
+  tm = setInterval(tick, 1000);
+}
+
+function tick() {
+  const t = $('#tm');
+  if (t && S) t.textContent = fmt(Date.now() - S.t0);
+}
+
+function terminar() {
+  const sem = S.qs.filter((q, i) => S.ans[i] == null).length;
+  if (sem && !confirm(`Tens ${sem} pergunta(s) por responder (contam como erradas). Terminar mesmo assim?`)) return;
+  clearInterval(tm);
+  const gasto = Date.now() - S.t0,
+    certas = S.qs.filter((q, i) => S.ans[i] === q.a).length,
+    erros = S.qs.length - certas,
+    limite = Math.min(MAX_ERROS, Math.floor(S.qs.length * 0.2)),
+    passou = erros <= limite,
+    erradas = S.qs.map((q, i) => ({ q, a: S.ans[i] })).filter((x) => x.a !== x.q.a);
+  main.innerHTML = `<h1 class="t">Resultado do exame</h1>
+<div class="res">${passou ? 'Aprovado' : 'Reprovado'} <small>(${erros} erro${erros === 1 ? '' : 's'} em ${S.qs.length}; máximo ${limite})</small></div>
+<p>Certas: ${certas} · Erradas: ${erros - sem}${sem ? ' · Por responder: ' + sem : ''} · Tempo: ${fmt(gasto)}</p>
+<p><button class="btn p" id="outro">Fazer outro exame</button></p>
+<div id="rv">${
+    erradas
+      .map(
+        ({ q, a }) =>
+          `<div class="ri"><small class="ot">${esc(T[q.t[0]].s)} — ${esc(T[q.t[0]].n)}</small> <span class="qt">${esc(q.q)}</span>` +
+          q.o.map((o, k) => `<div class="opt ${k === q.a ? 'ok' : k === a ? 'ko' : ''}"><b>${String.fromCharCode(97 + k)})</b> ${esc(o)}${k === a ? ' ← a tua resposta' : ''}</div>`).join('') +
+          (a == null ? '<small>Sem resposta.</small>' : '') +
+          `<div class="ex"><b>Resposta certa: ${String.fromCharCode(97 + q.a)})</b>${q.e}${man(q)}</div></div>`,
+      )
+      .join('') || '<p>Sem erros. Muito bem!</p>'
+  }</div>`;
+  $('#outro').onclick = () => (S = null, inicio(), scrollTo(0, 0));
+  S = null;
+  scrollTo(0, 0);
+}
+
+inicio();

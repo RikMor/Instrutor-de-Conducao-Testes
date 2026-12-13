@@ -1,7 +1,42 @@
-/* apresentacoes.js — Os diapositivos e o guião vêm do Firestore (conteudo/m-ap-<id>-NN).
+/* apresentacoes.js — Os diapositivos e o guião vêm do Firestore (conteudo/m-ap-<id>-NN; o texto é o que cada slide representa).
    "Abrir ecrã do público" abre uma segunda janela só com o diapositivo, sincronizada com esta. */
 (function () {
-  var LISTA = [{ id: 'mecanica', titulo: 'Técnica Automóvel (Mecânica)', total: 20 }];
+  // Gerado a partir dos PDFs do vault (id = disciplina-número; os slides estão em conteudo/m-ap-<id>-NN).
+  var LISTA = [
+    {"id": "mec-00", "disc": "Técnica Automóvel (Mecânica)", "num": 0, "titulo": "Mecânica geral (revisão para o exame)", "total": 20},
+    {"id": "mec-01", "disc": "Técnica Automóvel (Mecânica)", "num": 1, "titulo": "Enquadramento Legal e Classificação de Veículos", "total": 12},
+    {"id": "mec-02", "disc": "Técnica Automóvel (Mecânica)", "num": 2, "titulo": "Fundamentos de Engenharia Automóvel", "total": 12},
+    {"id": "mec-03", "disc": "Técnica Automóvel (Mecânica)", "num": 3, "titulo": "Painel de Instrumentos e Alertas", "total": 13},
+    {"id": "mec-04", "disc": "Técnica Automóvel (Mecânica)", "num": 4, "titulo": "Cinemática Automóvel e o Tacógrafo", "total": 11},
+    {"id": "mec-05", "disc": "Técnica Automóvel (Mecânica)", "num": 5, "titulo": "Telemática para Veículos Pesados", "total": 11},
+    {"id": "mec-06", "disc": "Técnica Automóvel (Mecânica)", "num": 6, "titulo": "Tacógrafos e Tempos de Condução", "total": 14},
+    {"id": "mec-07", "disc": "Técnica Automóvel (Mecânica)", "num": 7, "titulo": "Segurança Técnica de Veículos Pesados", "total": 12},
+    {"id": "mec-08", "disc": "Técnica Automóvel (Mecânica)", "num": 8, "titulo": "Legislação e Conformidade em Transportes Rodoviários", "total": 12},
+    {"id": "mec-09", "disc": "Técnica Automóvel (Mecânica)", "num": 9, "titulo": "Engenharia de Motores", "total": 10},
+    {"id": "mec-10", "disc": "Técnica Automóvel (Mecânica)", "num": 10, "titulo": "Sistemas de Apoio a Motores Pesados", "total": 10},
+    {"id": "mec-11", "disc": "Técnica Automóvel (Mecânica)", "num": 11, "titulo": "Propulsão e Controlo em Veículos Pesados", "total": 7},
+    {"id": "mec-12", "disc": "Técnica Automóvel (Mecânica)", "num": 12, "titulo": "Transmissão em Veículos Pesados", "total": 11},
+    {"id": "mec-13", "disc": "Técnica Automóvel (Mecânica)", "num": 13, "titulo": "Dinâmica de Veículos Pesados", "total": 11},
+    {"id": "mec-14", "disc": "Técnica Automóvel (Mecânica)", "num": 14, "titulo": "Sistemas de Travagem e Retardadores em Veículos Pesados", "total": 10},
+    {"id": "mec-15", "disc": "Técnica Automóvel (Mecânica)", "num": 15, "titulo": "Sistemas Críticos em Veículos Pesados", "total": 11},
+    {"id": "mec-16", "disc": "Técnica Automóvel (Mecânica)", "num": 16, "titulo": "Condução de Pesados em Condições Adversas", "total": 12},
+    {"id": "mec-17", "disc": "Técnica Automóvel (Mecânica)", "num": 17, "titulo": "Conformidade Ambiental em Veículos Pesados", "total": 9},
+    {"id": "ped-01", "disc": "Métodos de Ensino e Pedagogia", "num": 1, "titulo": "Fundamentos da Pedagogia", "total": 6},
+    {"id": "ped-02", "disc": "Métodos de Ensino e Pedagogia", "num": 2, "titulo": "Engenharia da Aprendizagem", "total": 9},
+    {"id": "ped-03", "disc": "Métodos de Ensino e Pedagogia", "num": 3, "titulo": "O Blueprint do Ensino - Arquitetura Pedagógica e Planificação", "total": 10},
+    {"id": "ped-04", "disc": "Métodos de Ensino e Pedagogia", "num": 4, "titulo": "O Blueprint Pedagógico - Métodos de Ensino e Domínios do Saber", "total": 8},
+    {"id": "ped-05", "disc": "Métodos de Ensino e Pedagogia", "num": 5, "titulo": "O Circuito Pedagógico - Engenharia da Condução", "total": 12},
+    {"id": "ped-06", "disc": "Métodos de Ensino e Pedagogia", "num": 6, "titulo": "A Arquitetura da Avaliação Pedagógica", "total": 10},
+    {"id": "psi-00", "disc": "Psicologia na Condução", "num": 0, "titulo": "Psicologia na Condução (resumo geral)", "total": 14},
+    {"id": "psi-01", "disc": "Psicologia na Condução", "num": 1, "titulo": "A Psicologia da Função Condução - Do Instinto à Experiência", "total": 12},
+    {"id": "psi-02", "disc": "Psicologia na Condução", "num": 2, "titulo": "A Arquitetura Cognitiva do Condutor", "total": 12},
+    {"id": "psi-03", "disc": "Psicologia na Condução", "num": 3, "titulo": "A Mecânica Cognitiva da Condução", "total": 8},
+    {"id": "psi-04", "disc": "Psicologia na Condução", "num": 4, "titulo": "O Agir na Condução", "total": 10},
+    {"id": "psi-05", "disc": "Psicologia na Condução", "num": 5, "titulo": "O Condutor, o Meio e o Cérebro", "total": 10},
+    {"id": "psi-06", "disc": "Psicologia na Condução", "num": 6, "titulo": "Álcool e a Degradação Visual na Condução", "total": 10},
+    {"id": "psi-07", "disc": "Psicologia na Condução", "num": 7, "titulo": "Dinâmica da Alcoolemia na Condução", "total": 8},
+    {"id": "psi-08", "disc": "Psicologia na Condução", "num": 8, "titulo": "Psicologia do Risco na Condução", "total": 10}
+  ];
   var main = document.querySelector('#main');
   var publico = /[?&]publico=1/.test(location.search);
   var canal = new BroadcastChannel('apresentacao');
@@ -14,8 +49,12 @@
   function lista() {
     ap = null;
     main.classList.remove('modo-paginas');
-    main.innerHTML = '<h1>Apresentações</h1>' + LISTA.map(function (a) {
-      return '<div class="acoes"><button class="btn p" data-id="' + a.id + '">' + a.titulo + '</button><span>' + a.total + ' diapositivos</span></div>';
+    var grupos = [];
+    LISTA.forEach(function (a) { if (grupos.indexOf(a.disc) < 0) grupos.push(a.disc); });
+    main.innerHTML = '<h1>Apresentações</h1>' + grupos.map(function (g) {
+      return '<h2>' + g + '</h2>' + LISTA.filter(function (a) { return a.disc === g; }).map(function (a) {
+        return '<div class="acoes"><button class="btn p" data-id="' + a.id + '">Apresentação ' + a.num + ' — ' + a.titulo + '</button><span>' + a.total + ' diapositivos</span></div>';
+      }).join('');
     }).join('');
     main.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { abrir(b.dataset.id, 0); }; });
   }
@@ -30,7 +69,7 @@
       '<strong id="num"></strong><span id="tempo">0:00</span>' +
       '<button class="btn" id="cheio">Ecrã inteiro</button><button class="btn" id="janela">Abrir ecrã do público</button>' +
       '<button class="btn" id="paginas">Ver em páginas</button><button class="btn" id="sair">Sair</button></div>' +
-      '<div class="detalhe"><h2>O que dizer</h2><p class="guiao" id="guiao"></p><h2>A seguir</h2><img class="seguinte" id="prox" alt="Diapositivo seguinte"></div>' +
+      '<div class="detalhe"><h2>O que representa</h2><p class="guiao" id="guiao"></p><h2>A seguir</h2><img class="seguinte" id="prox" alt="Diapositivo seguinte"></div>' +
       '<div class="vista" id="vista" hidden></div></div>';
     $('.palco').onclick = function () { ir(i + 1); };
     if (!publico) {

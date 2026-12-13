@@ -3,7 +3,7 @@
 .palco { position: relative; background: #000; aspect-ratio: 1376 / 768; cursor: pointer; }
 .palco img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .palco:fullscreen { aspect-ratio: auto; }
-.guiao { padding: 1rem 1.2rem; background: var(--pa); border: 1px solid var(--bd); border-radius: var(--r); font-size: 1.25rem; }
+.guiao { white-space: pre-line; padding: 1rem 1.2rem; background: var(--pa); border: 1px solid var(--bd); border-radius: var(--r); font-size: 1.15rem; }
 .seguinte { width: 220px; max-width: 100%; display: block; }
 body.publico { background: #000; }
 body.publico .topo { display: none; }
@@ -18,6 +18,6 @@ body.publico .so-orador { display: none; }
 .pg-img { position: relative; background: #000; aspect-ratio: 1376 / 768; cursor: pointer; }
 .pg-img img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .pg-num { position: absolute; right: .6rem; bottom: .5rem; z-index: 1; background: rgba(0, 0, 0, .65); color: #fff; font-size: .85rem; padding: .1rem .5rem; border-radius: .4rem; }
-.pagina figcaption { padding: .8rem 1rem; font-size: 1.05rem; }
+.pagina figcaption { white-space: pre-line; padding: .8rem 1rem; font-size: 1.05rem; }
 .modo-paginas .palco, .modo-paginas .detalhe, .modo-paginas #ant, .modo-paginas #seg,
 .modo-paginas #num, .modo-paginas #cheio, .modo-paginas #janela { display: none; }
