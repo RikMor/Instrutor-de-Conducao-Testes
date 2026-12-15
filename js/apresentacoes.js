@@ -197,7 +197,17 @@
     p.scrollIntoView({ block: 'start' });
   }
 
+  // Ordem das opções de uma pergunta (it.ord[posição] = índice original). Baralha-se de cada vez que o teste recomeça.
+  // Fica na ordem original quando as opções dependem da posição ("todas as anteriores", "a e b"...) ou a explicação cita letras.
+  var DEPENDE = /anterior|todas as|todos os|nenhuma|nenhum d|ambas|ambos|acima|abaixo|\b[a-d]\)? e [a-d]\b/i;
+  var ordem = function (it) {
+    if (it.ord) return it.ord;
+    var q = it.q, ord = q.o.map(function (o, k) { return k; });
+    if (!q.o.some(function (o) { return DEPENDE.test(o); }) && !/\b[a-d]\)/i.test(q.e || '')) ord = baralhar(ord);
+    return (it.ord = ord);
+  };
   function recomecarPr(lista, misturar) {
+    lista.forEach(function (x) { x.ord = null; });
     pr.lista = misturar ? baralhar(lista) : lista.slice();
     pr.i = 0; pr.sel = null; pr.resp = null; pr.certas = 0; pr.erradas = [];
     mostrarPr();
@@ -222,14 +232,14 @@
       var it = pr.lista[pr.i], q = it.q, r = pr.resp, ultima = pr.i === pr.lista.length - 1;
       html += '<div class="fc-prog"><i style="width:' + (pr.i / pr.lista.length * 100) + '%"></i></div><div class="pr-carta"><small>Pergunta ' + (pr.i + 1) + ' / ' + pr.lista.length + ' · ' + texto(q.s) +
         (T[q.t[0]] ? ' · ' + texto(T[q.t[0]].n) : '') + (it.n ? ' · diapositivo ' + it.n : '') + '</small><p class="fc-q">' + texto(q.q) + '</p>' +
-        q.o.map(function (o, k) {
-          var cl = r == null ? (pr.sel === k ? ' sel' : '') : k === q.a ? ' ok' : k === r ? ' ko' : '';
-          return '<button type="button" class="pr-opt' + cl + '" data-k="' + k + '"' + (r == null ? ' aria-pressed="' + (pr.sel === k) + '"' : ' disabled') + '><b>' + LETRA(k) + ')</b> ' + texto(o) + '</button>';
+        ordem(it).map(function (k, j) {
+          var o = q.o[k], cl = r == null ? (pr.sel === k ? ' sel' : '') : k === q.a ? ' ok' : k === r ? ' ko' : '';
+          return '<button type="button" class="pr-opt' + cl + '" data-k="' + k + '"' + (r == null ? ' aria-pressed="' + (pr.sel === k) + '"' : ' disabled') + '><b>' + LETRA(j) + ')</b> ' + texto(o) + '</button>';
         }).join('');
       if (r == null) {
         html += '<div class="fc-acoes"><button type="button" class="btn p" id="pr-conf"' + (pr.sel == null ? ' disabled' : '') + '>Confirmar resposta</button></div>';
       } else {
-        html += '<div class="pr-ex"><b>' + (r === q.a ? 'Certo!' : 'Errado.') + ' Resposta certa: ' + LETRA(q.a) + ')</b>' + (q.u ? ' <span class="pr-nc">resposta não confirmada</span>' : '') + (q.e || '') +
+        html += '<div class="pr-ex"><b>' + (r === q.a ? 'Certo!' : 'Errado.') + ' Resposta certa: ' + LETRA(ordem(it).indexOf(q.a)) + ')</b>' + (q.u ? ' <span class="pr-nc">resposta não confirmada</span>' : '') + (q.e || '') +
           '<div class="pr-lig">' + window.VerManual.btnManual(q) + (it.n ? ' <button type="button" class="vm-btn vm-ap-btn" data-sl="' + it.n + '">🎞️ Ver o diapositivo ' + it.n + '</button>' : '') + '</div></div>' +
           '<div class="fc-acoes"><button type="button" class="btn p" id="pr-seg">' + (ultima ? 'Ver resultado' : 'Seguinte →') + '</button></div>';
       }
