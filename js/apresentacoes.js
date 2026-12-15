@@ -4,38 +4,38 @@
   // Gerado a partir dos PDFs do vault (id = disciplina-número; os slides estão em conteudo/m-ap-<id>-NN).
   var LISTA = [
     {"id": "mec-00", "disc": "Técnica Automóvel (Mecânica)", "num": 0, "titulo": "Mecânica geral (revisão para o exame)", "total": 20},
-    {"id": "mec-01", "disc": "Técnica Automóvel (Mecânica)", "num": 1, "titulo": "Enquadramento Legal e Classificação de Veículos", "total": 12},
-    {"id": "mec-02", "disc": "Técnica Automóvel (Mecânica)", "num": 2, "titulo": "Fundamentos de Engenharia Automóvel", "total": 12},
-    {"id": "mec-03", "disc": "Técnica Automóvel (Mecânica)", "num": 3, "titulo": "Painel de Instrumentos e Alertas", "total": 13},
-    {"id": "mec-04", "disc": "Técnica Automóvel (Mecânica)", "num": 4, "titulo": "Cinemática Automóvel e o Tacógrafo", "total": 11},
-    {"id": "mec-05", "disc": "Técnica Automóvel (Mecânica)", "num": 5, "titulo": "Telemática para Veículos Pesados", "total": 11},
-    {"id": "mec-06", "disc": "Técnica Automóvel (Mecânica)", "num": 6, "titulo": "Tacógrafos e Tempos de Condução", "total": 14},
-    {"id": "mec-07", "disc": "Técnica Automóvel (Mecânica)", "num": 7, "titulo": "Segurança Técnica de Veículos Pesados", "total": 12},
-    {"id": "mec-08", "disc": "Técnica Automóvel (Mecânica)", "num": 8, "titulo": "Legislação e Conformidade em Transportes Rodoviários", "total": 12},
-    {"id": "mec-09", "disc": "Técnica Automóvel (Mecânica)", "num": 9, "titulo": "Engenharia de Motores", "total": 10},
-    {"id": "mec-10", "disc": "Técnica Automóvel (Mecânica)", "num": 10, "titulo": "Sistemas de Apoio a Motores Pesados", "total": 10},
-    {"id": "mec-11", "disc": "Técnica Automóvel (Mecânica)", "num": 11, "titulo": "Propulsão e Controlo em Veículos Pesados", "total": 7},
-    {"id": "mec-12", "disc": "Técnica Automóvel (Mecânica)", "num": 12, "titulo": "Transmissão em Veículos Pesados", "total": 11},
-    {"id": "mec-13", "disc": "Técnica Automóvel (Mecânica)", "num": 13, "titulo": "Dinâmica de Veículos Pesados", "total": 11},
-    {"id": "mec-14", "disc": "Técnica Automóvel (Mecânica)", "num": 14, "titulo": "Sistemas de Travagem e Retardadores em Veículos Pesados", "total": 10},
-    {"id": "mec-15", "disc": "Técnica Automóvel (Mecânica)", "num": 15, "titulo": "Sistemas Críticos em Veículos Pesados", "total": 11},
-    {"id": "mec-16", "disc": "Técnica Automóvel (Mecânica)", "num": 16, "titulo": "Condução de Pesados em Condições Adversas", "total": 12},
-    {"id": "mec-17", "disc": "Técnica Automóvel (Mecânica)", "num": 17, "titulo": "Conformidade Ambiental em Veículos Pesados", "total": 9},
-    {"id": "ped-01", "disc": "Métodos de Ensino e Pedagogia", "num": 1, "titulo": "Fundamentos da Pedagogia", "total": 6},
-    {"id": "ped-02", "disc": "Métodos de Ensino e Pedagogia", "num": 2, "titulo": "Engenharia da Aprendizagem", "total": 9},
-    {"id": "ped-03", "disc": "Métodos de Ensino e Pedagogia", "num": 3, "titulo": "O Blueprint do Ensino - Arquitetura Pedagógica e Planificação", "total": 10},
-    {"id": "ped-04", "disc": "Métodos de Ensino e Pedagogia", "num": 4, "titulo": "O Blueprint Pedagógico - Métodos de Ensino e Domínios do Saber", "total": 8},
-    {"id": "ped-05", "disc": "Métodos de Ensino e Pedagogia", "num": 5, "titulo": "O Circuito Pedagógico - Engenharia da Condução", "total": 12},
-    {"id": "ped-06", "disc": "Métodos de Ensino e Pedagogia", "num": 6, "titulo": "A Arquitetura da Avaliação Pedagógica", "total": 10},
+    {"id": "mec-01", "disc": "Técnica Automóvel (Mecânica)", "num": 1, "titulo": "Enquadramento Legal e Classificação de Veículos", "total": 12, "flash": 22},
+    {"id": "mec-02", "disc": "Técnica Automóvel (Mecânica)", "num": 2, "titulo": "Fundamentos de Engenharia Automóvel", "total": 12, "flash": 25},
+    {"id": "mec-03", "disc": "Técnica Automóvel (Mecânica)", "num": 3, "titulo": "Painel de Instrumentos e Alertas", "total": 13, "flash": 22},
+    {"id": "mec-04", "disc": "Técnica Automóvel (Mecânica)", "num": 4, "titulo": "Cinemática Automóvel e o Tacógrafo", "total": 11, "flash": 18},
+    {"id": "mec-05", "disc": "Técnica Automóvel (Mecânica)", "num": 5, "titulo": "Telemática para Veículos Pesados", "total": 11, "flash": 20},
+    {"id": "mec-06", "disc": "Técnica Automóvel (Mecânica)", "num": 6, "titulo": "Tacógrafos e Tempos de Condução", "total": 14, "flash": 21},
+    {"id": "mec-07", "disc": "Técnica Automóvel (Mecânica)", "num": 7, "titulo": "Segurança Técnica de Veículos Pesados", "total": 12, "flash": 15},
+    {"id": "mec-08", "disc": "Técnica Automóvel (Mecânica)", "num": 8, "titulo": "Legislação e Conformidade em Transportes Rodoviários", "total": 12, "flash": 22},
+    {"id": "mec-09", "disc": "Técnica Automóvel (Mecânica)", "num": 9, "titulo": "Engenharia de Motores", "total": 10, "flash": 25},
+    {"id": "mec-10", "disc": "Técnica Automóvel (Mecânica)", "num": 10, "titulo": "Sistemas de Apoio a Motores Pesados", "total": 10, "flash": 20},
+    {"id": "mec-11", "disc": "Técnica Automóvel (Mecânica)", "num": 11, "titulo": "Propulsão e Controlo em Veículos Pesados", "total": 7, "flash": 20},
+    {"id": "mec-12", "disc": "Técnica Automóvel (Mecânica)", "num": 12, "titulo": "Transmissão em Veículos Pesados", "total": 11, "flash": 21},
+    {"id": "mec-13", "disc": "Técnica Automóvel (Mecânica)", "num": 13, "titulo": "Dinâmica de Veículos Pesados", "total": 11, "flash": 28},
+    {"id": "mec-14", "disc": "Técnica Automóvel (Mecânica)", "num": 14, "titulo": "Sistemas de Travagem e Retardadores em Veículos Pesados", "total": 10, "flash": 19},
+    {"id": "mec-15", "disc": "Técnica Automóvel (Mecânica)", "num": 15, "titulo": "Sistemas Críticos em Veículos Pesados", "total": 11, "flash": 14},
+    {"id": "mec-16", "disc": "Técnica Automóvel (Mecânica)", "num": 16, "titulo": "Condução de Pesados em Condições Adversas", "total": 12, "flash": 22},
+    {"id": "mec-17", "disc": "Técnica Automóvel (Mecânica)", "num": 17, "titulo": "Conformidade Ambiental em Veículos Pesados", "total": 9, "flash": 20},
+    {"id": "ped-01", "disc": "Métodos de Ensino e Pedagogia", "num": 1, "titulo": "Fundamentos da Pedagogia", "total": 6, "flash": 100},
+    {"id": "ped-02", "disc": "Métodos de Ensino e Pedagogia", "num": 2, "titulo": "Engenharia da Aprendizagem", "total": 9, "flash": 107},
+    {"id": "ped-03", "disc": "Métodos de Ensino e Pedagogia", "num": 3, "titulo": "O Blueprint do Ensino - Arquitetura Pedagógica e Planificação", "total": 10, "flash": 105},
+    {"id": "ped-04", "disc": "Métodos de Ensino e Pedagogia", "num": 4, "titulo": "O Blueprint Pedagógico - Métodos de Ensino e Domínios do Saber", "total": 8, "flash": 132},
+    {"id": "ped-05", "disc": "Métodos de Ensino e Pedagogia", "num": 5, "titulo": "O Circuito Pedagógico - Engenharia da Condução", "total": 12, "flash": 147},
+    {"id": "ped-06", "disc": "Métodos de Ensino e Pedagogia", "num": 6, "titulo": "A Arquitetura da Avaliação Pedagógica", "total": 10, "flash": 150},
     {"id": "psi-00", "disc": "Psicologia na Condução", "num": 0, "titulo": "Psicologia na Condução (resumo geral)", "total": 14},
-    {"id": "psi-01", "disc": "Psicologia na Condução", "num": 1, "titulo": "A Psicologia da Função Condução - Do Instinto à Experiência", "total": 12},
-    {"id": "psi-02", "disc": "Psicologia na Condução", "num": 2, "titulo": "A Arquitetura Cognitiva do Condutor", "total": 12},
-    {"id": "psi-03", "disc": "Psicologia na Condução", "num": 3, "titulo": "A Mecânica Cognitiva da Condução", "total": 8},
-    {"id": "psi-04", "disc": "Psicologia na Condução", "num": 4, "titulo": "O Agir na Condução", "total": 10},
-    {"id": "psi-05", "disc": "Psicologia na Condução", "num": 5, "titulo": "O Condutor, o Meio e o Cérebro", "total": 10},
-    {"id": "psi-06", "disc": "Psicologia na Condução", "num": 6, "titulo": "Álcool e a Degradação Visual na Condução", "total": 10},
-    {"id": "psi-07", "disc": "Psicologia na Condução", "num": 7, "titulo": "Dinâmica da Alcoolemia na Condução", "total": 8},
-    {"id": "psi-08", "disc": "Psicologia na Condução", "num": 8, "titulo": "Psicologia do Risco na Condução", "total": 10}
+    {"id": "psi-01", "disc": "Psicologia na Condução", "num": 1, "titulo": "A Psicologia da Função Condução - Do Instinto à Experiência", "total": 12, "flash": 103},
+    {"id": "psi-02", "disc": "Psicologia na Condução", "num": 2, "titulo": "A Arquitetura Cognitiva do Condutor", "total": 12, "flash": 116},
+    {"id": "psi-03", "disc": "Psicologia na Condução", "num": 3, "titulo": "A Mecânica Cognitiva da Condução", "total": 8, "flash": 114},
+    {"id": "psi-04", "disc": "Psicologia na Condução", "num": 4, "titulo": "O Agir na Condução", "total": 10, "flash": 76},
+    {"id": "psi-05", "disc": "Psicologia na Condução", "num": 5, "titulo": "O Condutor, o Meio e o Cérebro", "total": 10, "flash": 119},
+    {"id": "psi-06", "disc": "Psicologia na Condução", "num": 6, "titulo": "Álcool e a Degradação Visual na Condução", "total": 10, "flash": 119},
+    {"id": "psi-07", "disc": "Psicologia na Condução", "num": 7, "titulo": "Dinâmica da Alcoolemia na Condução", "total": 8, "flash": 137},
+    {"id": "psi-08", "disc": "Psicologia na Condução", "num": 8, "titulo": "Psicologia do Risco na Condução", "total": 10, "flash": 135}
   ];
   var main = document.querySelector('#main');
   var publico = /[?&]publico=1/.test(location.search);
@@ -109,7 +109,7 @@
     var itens = daDisc(disc).filter(function (a) { return !q || (a.titulo + ' ' + a.num).toLowerCase().indexOf(q) >= 0; });
     $('#grupos').innerHTML = itens.map(function (a) {
       return '<button type="button" class="ap-card" data-id="' + a.id + '"><span class="ap-n">' + a.num + '</span><h3>' + texto(a.titulo) + '</h3>' +
-        '<span class="ap-meta"><span>' + a.total + ' diapositivos</span><span class="ap-ver">Abrir →</span></span></button>';
+        '<span class="ap-meta"><span>' + a.total + ' diapositivos' + (a.flash ? ' · ' + a.flash + ' flashcards' : '') + '</span><span class="ap-ver">Abrir →</span></span></button>';
     }).join('') || '<p class="ap-vazio">Nenhuma apresentação encontrada.</p>';
     $('#grupos').querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { abrir(b.dataset.id, 0); }; });
   }
@@ -125,10 +125,11 @@
       '<div class="barra so-orador"><button class="btn" id="ant">← Anterior</button><button class="btn p" id="seg">Seguinte →</button>' +
       '<strong id="num"></strong><span id="tempo">0:00</span><span class="sep"></span>' +
       '<button class="btn" id="cheio">Ecrã inteiro</button><button class="btn" id="janela">Ecrã do público</button>' +
-      '<button class="btn" id="paginas">Ver em páginas</button></div></div>' +
+      '<button class="btn" id="paginas">Ver em páginas</button>' +
+      (ap.flash ? '<button class="btn" id="flashbt">Flashcards</button>' : '') + '</div></div>' +
       '<aside class="lateral so-orador"><div class="painel"><h2>O que representa</h2><p class="guiao" id="guiao"></p><p class="onde" id="onde" hidden></p></div>' +
       '<div class="painel detalhe"><h2>A seguir</h2><img class="seguinte" id="prox" alt="Diapositivo seguinte"><p class="fim" id="fim" hidden>Último diapositivo.</p></div></aside></div>' +
-      '<div class="vista" id="vista" hidden></div>';
+      '<div class="vista" id="vista" hidden></div><div class="flash" id="flash" hidden></div>';
     $('.palco').onclick = function () { ir(i + 1); };
     if (!publico) {
       $('#ant').onclick = function () { ir(i - 1); };
@@ -136,9 +137,110 @@
       $('#cheio').onclick = function () { $('.palco').requestFullscreen(); };
       $('#janela').onclick = function () { window.open('apresentacoes.html?publico=1&ap=' + ap.id + '&n=' + i, 'publico'); };
       $('#paginas').onclick = function () { paginas(!main.classList.contains('modo-paginas')); };
+      if (ap.flash) $('#flashbt').onclick = function () { flash(!main.classList.contains('modo-flash')); };
       $('#sair').onclick = function () { disc = prefixo(ap); lista(); };
     }
     ir(n);
+  }
+
+  // ---------- Flashcards ----------
+  // As cartas vêm de js/flashcards/<disciplina>.js (carregado só quando se abre os flashcards).
+  // Cada carta é [pergunta, resposta, dificuldade]; a dificuldade é 0 (fácil), 1 (média), 2 (difícil) ou null.
+  var NIVEIS = ['Fácil', 'Média', 'Difícil'];
+  var todas = [], baralho = [], pos = 0, virada = false, certas = 0, falhadas = [], filtro = -1; // filtro -1 = todas
+
+  var carregarFlash = function (pref) {
+    if (window.FLASHCARDS && window.FLASHCARDS[ap.id]) return Promise.resolve();
+    return new Promise(function (ok, erro) {
+      var s = document.createElement('script');
+      s.src = 'js/flashcards/' + pref + '.js?v=1';
+      s.onload = ok;
+      s.onerror = erro;
+      document.head.appendChild(s);
+    });
+  };
+  var cartaHtml = function (t) { return texto(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); };
+  var baralhar = function (lista) {
+    var a = lista.slice();
+    for (var k = a.length - 1; k > 0; k--) {
+      var j = Math.floor(Math.random() * (k + 1)), x = a[k];
+      a[k] = a[j];
+      a[j] = x;
+    }
+    return a;
+  };
+  var doNivel = function () { return todas.filter(function (c) { return filtro < 0 || c[2] === filtro; }); };
+  var recomecar = function (cartas, misturar) {
+    baralho = misturar ? baralhar(cartas) : cartas;
+    pos = 0; virada = false; certas = 0; falhadas = [];
+  };
+
+  function flash(ligar) {
+    main.classList.toggle('modo-flash', ligar);
+    $('#flashbt').textContent = ligar ? 'Ver slides' : 'Flashcards';
+    var f = $('#flash');
+    f.hidden = !ligar;
+    if (!ligar) return;
+    f.innerHTML = '<p class="fc-msg">A carregar…</p>';
+    carregarFlash(prefixo(ap)).then(function () {
+      todas = window.FLASHCARDS[ap.id];
+      filtro = -1;
+      recomecar(todas, false);
+      mostrarFlash();
+    }, function () { f.innerHTML = '<p class="fc-msg">Não foi possível carregar os flashcards.</p>'; });
+  }
+
+  function mostrarFlash() {
+    var f = $('#flash'), comNivel = todas[0][2] !== null, html = '<div class="fc-topo">';
+    if (comNivel) {
+      html += '<div class="ap-chips">' + [-1, 0, 1, 2].map(function (n) {
+        var q = n < 0 ? todas.length : todas.filter(function (c) { return c[2] === n; }).length;
+        return '<button type="button" class="chip" data-n="' + n + '" aria-pressed="' + (n === filtro) + '">' + (n < 0 ? 'Todas' : NIVEIS[n]) + ' · ' + q + '</button>';
+      }).join('') + '</div>';
+    }
+    html += '<button type="button" class="btn" id="fc-mist">Baralhar</button></div>';
+
+    if (pos >= baralho.length) {
+      html += '<div class="fc-fim"><h2>Terminaste!</h2><p>Sabias <b>' + certas + '</b> de <b>' + baralho.length + '</b> flashcards.</p><div class="fc-acoes">' +
+        (falhadas.length ? '<button type="button" class="btn p" id="fc-falhadas">Repetir as ' + falhadas.length + ' que falhei</button>' : '') +
+        '<button type="button" class="btn" id="fc-recomecar">Recomeçar</button></div></div>';
+    } else {
+      var c = baralho[pos];
+      html += '<div class="fc-prog"><i style="width:' + (pos / baralho.length * 100) + '%"></i></div>' +
+        '<button type="button" class="fc-carta" id="fc-carta"><small>Pergunta ' + (pos + 1) + ' / ' + baralho.length + (c[2] === null ? '' : ' · ' + NIVEIS[c[2]]) + '</small>' +
+        '<p class="fc-q">' + cartaHtml(c[0]) + '</p>' +
+        (virada ? '<div class="fc-resp"><small>Resposta</small><p>' + cartaHtml(c[1]) + '</p></div>' : '<span class="fc-dica">Clica na carta para ver a resposta</span>') + '</button>' +
+        '<div class="fc-acoes">' + (virada
+          ? '<button type="button" class="btn" id="fc-nao">✗ Não sabia</button><button type="button" class="btn p" id="fc-sim">✓ Sabia</button>'
+          : '<button type="button" class="btn p" id="fc-ver">Mostrar resposta</button>') + '</div>';
+    }
+    f.innerHTML = html;
+
+    f.querySelectorAll('[data-n]').forEach(function (b) {
+      b.onclick = function () { filtro = Number(b.dataset.n); recomecar(doNivel(), false); mostrarFlash(); };
+    });
+    var clique = function (id, fn) { var b = f.querySelector(id); if (b) b.onclick = fn; };
+    clique('#fc-mist', function () { recomecar(doNivel(), true); mostrarFlash(); });
+    clique('#fc-carta', virar);
+    clique('#fc-ver', virar);
+    clique('#fc-sim', function () { responder(true); });
+    clique('#fc-nao', function () { responder(false); });
+    clique('#fc-recomecar', function () { recomecar(doNivel(), false); mostrarFlash(); });
+    clique('#fc-falhadas', function () { recomecar(falhadas, true); mostrarFlash(); });
+  }
+
+  function virar() { if (!virada) { virada = true; mostrarFlash(); } }
+  function responder(soube) {
+    if (soube) certas++; else falhadas.push(baralho[pos]);
+    pos++; virada = false;
+    mostrarFlash();
+  }
+  // Teclado nos flashcards: espaço vira a carta; ← não sabia; → sabia.
+  function teclaFlash(e) {
+    if (pos >= baralho.length) return;
+    if (e.key === ' ') { e.preventDefault(); virar(); }
+    if (virada && e.key === 'ArrowLeft') responder(false);
+    if (virada && e.key === 'ArrowRight') responder(true);
   }
 
   // Vista em páginas: todos os diapositivos de cima para baixo, como num PDF (carregam à medida que se desce).
@@ -208,6 +310,7 @@
   };
   document.addEventListener('keydown', function (e) {
     if (!ap || main.classList.contains('modo-paginas')) return;
+    if (main.classList.contains('modo-flash')) return teclaFlash(e);
     if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); ir(i + 1); }
     if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); ir(i - 1); }
     if (e.key === 'f') $('.palco').requestFullscreen();

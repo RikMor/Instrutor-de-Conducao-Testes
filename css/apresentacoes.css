@@ -103,3 +103,31 @@ body.publico .palco { height: 100vh; aspect-ratio: auto; border-radius: 0; box-s
 .onde { margin: .9rem 0 0; }
 .onde .btn { min-height: 40px; padding: .3rem .9rem; font-size: .95rem; }
 .pagina figcaption .onde { display: block; }
+
+/* ---------- Flashcards (botão na barra do ecrã do orador) ---------- */
+.modo-flash .visor { display: block; }
+.modo-flash .palco, .modo-flash .progresso, .modo-flash .lateral, .modo-flash #ant, .modo-flash #seg,
+.modo-flash #num, .modo-flash #cheio, .modo-flash #janela, .modo-flash #paginas { display: none; }
+.modo-flash .barra { margin-bottom: 1rem; }
+.modo-paginas #flashbt { display: none; }
+.flash { max-width: 760px; margin: 0 auto; }
+.flash[hidden] { display: none; }
+.fc-topo { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+.fc-topo .ap-chips { margin-right: auto; }
+.fc-topo .btn { min-height: 38px; padding: .3rem .9rem; }
+.fc-prog { height: 6px; margin-bottom: 1rem; border-radius: 3px; background: var(--pa2); overflow: hidden; }
+.fc-prog i { display: block; height: 100%; background: var(--cor); transition: width .2s; }
+.fc-carta { display: flex; flex-direction: column; gap: .9rem; width: 100%; min-height: 15rem; padding: 1.5rem 1.6rem; border: 1.5px solid var(--bd); border-top: 5px solid var(--cor); border-radius: var(--r); background: var(--pa); box-shadow: var(--sh); color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.fc-carta small { color: var(--cor); font-weight: 700; font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; }
+.fc-carta p { margin: 0; }
+.fc-q { font: 800 1.3rem/1.4 var(--titulos); }
+.fc-resp { padding: .9rem 1.1rem; border-left: 4px solid var(--cor); border-radius: 0 10px 10px 0; background: color-mix(in srgb, var(--cor) 9%, transparent); }
+.fc-resp small { display: block; margin-bottom: .3rem; }
+.fc-resp p { font-size: 1.1rem; line-height: 1.6; }
+.fc-dica { margin-top: auto; color: var(--mu); font-size: .93rem; }
+.fc-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; margin-top: 1rem; }
+.fc-acoes .btn { min-height: 44px; padding: .4rem 1.3rem; }
+.fc-fim { padding: 2rem 1.5rem; border: 1.5px solid var(--bd); border-top: 5px solid var(--cor); border-radius: var(--r); background: var(--pa); text-align: center; }
+.fc-fim h2 { margin: 0 0 .5rem; font-size: 1.6rem; font-weight: 800; }
+.fc-fim p { margin: 0; font-size: 1.15rem; }
+.fc-msg { padding: 2rem; color: var(--mu); text-align: center; }
