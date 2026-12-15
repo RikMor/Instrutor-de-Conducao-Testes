@@ -131,3 +131,30 @@ body.publico .palco { height: 100vh; aspect-ratio: auto; border-radius: 0; box-s
 .fc-fim h2 { margin: 0 0 .5rem; font-size: 1.6rem; font-weight: 800; }
 .fc-fim p { margin: 0; font-size: 1.15rem; }
 .fc-msg { padding: 2rem; color: var(--mu); text-align: center; }
+
+/* ---------- Perguntas dos testes (botão na barra do ecrã do orador) ---------- */
+.modo-pratica .visor { display: block; }
+.modo-pratica .palco, .modo-pratica .progresso, .modo-pratica .lateral, .modo-pratica #ant, .modo-pratica #seg,
+.modo-pratica #num, .modo-pratica #cheio, .modo-pratica #janela, .modo-pratica #paginas, .modo-pratica #flashbt { display: none; }
+.modo-pratica .barra { margin-bottom: 1rem; }
+.modo-flash #pratbt, .modo-paginas #pratbt { display: none; }
+.pratica { max-width: 760px; margin: 0 auto; }
+.pratica[hidden] { display: none; }
+.fim-pr { display: block; margin-top: .7rem; }
+.pr-carta { display: flex; flex-direction: column; gap: .7rem; padding: 1.4rem 1.5rem; border: 1.5px solid var(--bd); border-top: 5px solid var(--cor); border-radius: var(--r); background: var(--pa); box-shadow: var(--sh); }
+.pr-carta > small { color: var(--cor); font-weight: 700; font-size: .85rem; letter-spacing: .03em; }
+.pr-carta .fc-q { margin: 0 0 .3rem; }
+.pr-opt { display: block; width: 100%; padding: .75rem 1rem; border: 1.5px solid var(--bd); border-radius: 10px; background: var(--bg); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pr-opt:hover:not(:disabled) { border-color: var(--cor); }
+.pr-opt:disabled { cursor: default; opacity: 1; }
+.pr-opt.ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.pr-opt.ko { border-color: var(--ko); background: color-mix(in srgb, var(--ko) 12%, transparent); }
+.pr-ex { padding: .9rem 1.1rem; border-left: 4px solid var(--cor); border-radius: 0 10px 10px 0; background: color-mix(in srgb, var(--cor) 9%, transparent); line-height: 1.6; }
+.pr-ex p { margin: .4rem 0 0; }
+.pr-nc { padding: .05rem .5rem; border-radius: 99px; background: var(--pa2); color: var(--mu); font-size: .82rem; font-weight: 700; }
+.pr-lig { margin-top: .5rem; }
+.pr-lig .vm-btn { margin-top: .3rem; }
+
+/* ---------- Dentro da janela dos testes (apresentacoes.html?embed=1) ---------- */
+.embed .topo, .embed .cabeca #sair, .embed #janela { display: none; }
+.embed .wrap { padding-top: .8rem; }

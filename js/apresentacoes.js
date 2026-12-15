@@ -42,6 +42,8 @@
   var canal = new BroadcastChannel('apresentacao');
   var ap = null, i = 0, inicio = 0;
   if (publico) document.body.classList.add('publico');
+  // Dentro da janela dos testes (apresentacoes.html?embed=1, aberta pelo botão "🎞️ Apresentação") esconde o cabeçalho.
+  if (/[?&]embed=1/.test(location.search)) document.body.classList.add('embed');
 
   var dados = function (n) { return window.DADOS.modulo('ap-' + ap.id + '-' + String(n + 1).padStart(2, '0')); };
   var $ = function (s) { return main.querySelector(s); };
@@ -109,7 +111,7 @@
     var itens = daDisc(disc).filter(function (a) { return !q || (a.titulo + ' ' + a.num).toLowerCase().indexOf(q) >= 0; });
     $('#grupos').innerHTML = itens.map(function (a) {
       return '<button type="button" class="ap-card" data-id="' + a.id + '"><span class="ap-n">' + a.num + '</span><h3>' + texto(a.titulo) + '</h3>' +
-        '<span class="ap-meta"><span>' + a.total + ' diapositivos' + (a.flash ? ' · ' + a.flash + ' flashcards' : '') + '</span><span class="ap-ver">Abrir →</span></span></button>';
+        '<span class="ap-meta"><span>' + a.total + ' diapositivos' + (a.flash ? ' · ' + a.flash + ' flashcards' : '') + (daAp(a.id).length ? ' · ' + daAp(a.id).length + ' perguntas' : '') + '</span><span class="ap-ver">Abrir →</span></span></button>';
     }).join('') || '<p class="ap-vazio">Nenhuma apresentação encontrada.</p>';
     $('#grupos').querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { abrir(b.dataset.id, 0); }; });
   }
@@ -126,10 +128,11 @@
       '<strong id="num"></strong><span id="tempo">0:00</span><span class="sep"></span>' +
       '<button class="btn" id="cheio">Ecrã inteiro</button><button class="btn" id="janela">Ecrã do público</button>' +
       '<button class="btn" id="paginas">Ver em páginas</button>' +
-      (ap.flash ? '<button class="btn" id="flashbt">Flashcards</button>' : '') + '</div></div>' +
+      (ap.flash ? '<button class="btn" id="flashbt">Flashcards</button>' : '') +
+      (daAp(ap.id).length ? '<button class="btn" id="pratbt">Perguntas dos testes (' + daAp(ap.id).length + ')</button>' : '') + '</div></div>' +
       '<aside class="lateral so-orador"><div class="painel"><h2>O que representa</h2><p class="guiao" id="guiao"></p><p class="onde" id="onde" hidden></p></div>' +
       '<div class="painel detalhe"><h2>A seguir</h2><img class="seguinte" id="prox" alt="Diapositivo seguinte"><p class="fim" id="fim" hidden>Último diapositivo.</p></div></aside></div>' +
-      '<div class="vista" id="vista" hidden></div><div class="flash" id="flash" hidden></div>';
+      '<div class="vista" id="vista" hidden></div><div class="flash" id="flash" hidden></div><div class="pratica" id="pratica" hidden></div>';
     $('.palco').onclick = function () { ir(i + 1); };
     if (!publico) {
       $('#ant').onclick = function () { ir(i - 1); };
@@ -138,9 +141,105 @@
       $('#janela').onclick = function () { window.open('apresentacoes.html?publico=1&ap=' + ap.id + '&n=' + i, 'publico'); };
       $('#paginas').onclick = function () { paginas(!main.classList.contains('modo-paginas')); };
       if (ap.flash) $('#flashbt').onclick = function () { flash(!main.classList.contains('modo-flash')); };
+      if ($('#pratbt')) $('#pratbt').onclick = function () { pratica(!main.classList.contains('modo-pratica')); };
       $('#sair').onclick = function () { disc = prefixo(ap); lista(); };
     }
     ir(n);
+  }
+
+  // ---------- Perguntas dos testes ligadas a esta apresentação ----------
+  // As ligações vêm de js/apresentacoes-refs.js (VerManual.apRefs); as perguntas, de window.QS (Firestore).
+  var porAp = null;
+  var indice = function () {
+    if (porAp) return porAp;
+    porAp = {};
+    var VM = window.VerManual, vistas = {};
+    (window.QS || []).forEach(function (q) {
+      if (!VM || q.a < 0) return;
+      var k = VM.chave(q);
+      VM.apRefs(q).forEach(function (r) {
+        if (vistas[r[0] + k]) return; // a mesma pergunta em vários testes conta uma vez
+        vistas[r[0] + k] = 1;
+        (porAp[r[0]] = porAp[r[0]] || []).push({ q: q, n: r[1] });
+      });
+    });
+    Object.keys(porAp).forEach(function (k) {
+      porAp[k].sort(function (a, b) { return (a.n || 999) - (b.n || 999) || a.q.id - b.q.id; });
+    });
+    return porAp;
+  };
+  var daAp = function (id) { return indice()[id] || []; };
+
+  var pr = { todas: [], lista: [], i: 0, resp: null, certas: 0, erradas: [], so: 0, slide: 0 }; // so = só as do diapositivo nº so (0 = todas)
+  var LETRA = function (k) { return String.fromCharCode(97 + k); };
+
+  function pratica(ligar) {
+    if (ligar && main.classList.contains('modo-flash')) flash(false);
+    if (ligar && main.classList.contains('modo-paginas')) paginas(false);
+    main.classList.toggle('modo-pratica', ligar);
+    $('#pratbt').textContent = ligar ? 'Ver slides' : 'Perguntas dos testes (' + daAp(ap.id).length + ')';
+    var p = $('#pratica');
+    p.hidden = !ligar;
+    if (!ligar) return;
+    pr.todas = daAp(ap.id);
+    pr.slide = i + 1; // o diapositivo em que estava
+    pr.so = 0;
+    recomecarPr(pr.todas, false);
+    p.scrollIntoView({ block: 'start' });
+  }
+
+  function recomecarPr(lista, misturar) {
+    pr.lista = misturar ? baralhar(lista) : lista.slice();
+    pr.i = 0; pr.resp = null; pr.certas = 0; pr.erradas = [];
+    mostrarPr();
+  }
+  var doFiltro = function () { return pr.so ? pr.todas.filter(function (x) { return x.n === pr.so; }) : pr.todas; };
+
+  function mostrarPr() {
+    var el = $('#pratica'), T = window.TESTS || [];
+    var nSlide = pr.slide ? pr.todas.filter(function (x) { return x.n === pr.slide; }).length : 0;
+    var chip = function (v, txt) { return '<button type="button" class="chip" data-so="' + v + '" aria-pressed="' + (pr.so === v) + '">' + txt + '</button>'; };
+    var html = '<div class="fc-topo"><div class="ap-chips">' + chip(0, 'Todas · ' + pr.todas.length) +
+      (nSlide ? chip(pr.slide, 'Diapositivo ' + pr.slide + ' · ' + nSlide) : '') + '</div><button type="button" class="btn" id="pr-mist">Baralhar</button></div>';
+    if (!pr.lista.length) {
+      html += '<p class="fc-msg">Não há perguntas dos testes ligadas a este diapositivo.</p>';
+    } else if (pr.i >= pr.lista.length) {
+      html += '<div class="fc-fim"><h2>Terminaste!</h2><p>Acertaste <b>' + pr.certas + '</b> de <b>' + pr.lista.length + '</b> perguntas.</p><div class="fc-acoes">' +
+        (pr.erradas.length ? '<button type="button" class="btn p" id="pr-erradas">Repetir as ' + pr.erradas.length + ' que errei</button>' : '') +
+        '<button type="button" class="btn" id="pr-recomecar">Recomeçar</button></div></div>';
+    } else {
+      var it = pr.lista[pr.i], q = it.q, r = pr.resp, ultima = pr.i === pr.lista.length - 1;
+      html += '<div class="fc-prog"><i style="width:' + (pr.i / pr.lista.length * 100) + '%"></i></div><div class="pr-carta"><small>Pergunta ' + (pr.i + 1) + ' / ' + pr.lista.length + ' · ' + texto(q.s) +
+        (T[q.t[0]] ? ' · ' + texto(T[q.t[0]].n) : '') + (it.n ? ' · diapositivo ' + it.n : '') + '</small><p class="fc-q">' + texto(q.q) + '</p>' +
+        q.o.map(function (o, k) {
+          var cl = r == null ? '' : k === q.a ? ' ok' : k === r ? ' ko' : '';
+          return '<button type="button" class="pr-opt' + cl + '" data-k="' + k + '"' + (r == null ? '' : ' disabled') + '><b>' + LETRA(k) + ')</b> ' + texto(o) + '</button>';
+        }).join('');
+      if (r != null) {
+        html += '<div class="pr-ex"><b>' + (r === q.a ? 'Certo!' : 'Errado.') + ' Resposta certa: ' + LETRA(q.a) + ')</b>' + (q.u ? ' <span class="pr-nc">resposta não confirmada</span>' : '') + (q.e || '') +
+          '<div class="pr-lig">' + window.VerManual.btnManual(q) + (it.n ? ' <button type="button" class="vm-btn vm-ap-btn" data-sl="' + it.n + '">🎞️ Ver o diapositivo ' + it.n + '</button>' : '') + '</div></div>' +
+          '<div class="fc-acoes"><button type="button" class="btn p" id="pr-seg">' + (ultima ? 'Ver resultado' : 'Seguinte →') + '</button></div>';
+      }
+      html += '</div>';
+    }
+    el.innerHTML = html;
+
+    el.querySelectorAll('[data-so]').forEach(function (b) { b.onclick = function () { pr.so = Number(b.dataset.so); recomecarPr(doFiltro(), false); }; });
+    el.querySelectorAll('.pr-opt').forEach(function (b) {
+      b.onclick = function () {
+        if (pr.resp != null) return;
+        var q = pr.lista[pr.i].q;
+        pr.resp = Number(b.dataset.k);
+        if (pr.resp === q.a) pr.certas++; else pr.erradas.push(pr.lista[pr.i]);
+        mostrarPr();
+      };
+    });
+    el.querySelectorAll('[data-sl]').forEach(function (b) { b.onclick = function () { pratica(false); ir(Number(b.dataset.sl) - 1); scrollTo(0, 0); }; });
+    var clique = function (id, fn) { var b = el.querySelector(id); if (b) b.onclick = fn; };
+    clique('#pr-seg', function () { pr.i++; pr.resp = null; mostrarPr(); el.scrollIntoView({ block: 'start' }); });
+    clique('#pr-mist', function () { recomecarPr(doFiltro(), true); });
+    clique('#pr-recomecar', function () { recomecarPr(doFiltro(), false); });
+    clique('#pr-erradas', function () { recomecarPr(pr.erradas, true); });
   }
 
   // ---------- Flashcards ----------
@@ -302,7 +401,12 @@
     }, function () { $('#guiao').textContent = 'Não foi possível carregar este diapositivo. Confirma que a apresentação foi enviada para o Firebase.'; });
     if (i + 1 < ap.total) dados(i + 1).then(function (d) { if (atual === i && ap) $('#prox').src = 'data:image/webp;base64,' + d.img; }, function () {});
     else { $('#prox').removeAttribute('src'); }
-    $('#fim').hidden = i + 1 < ap.total;
+    var fim = $('#fim'), nq = daAp(ap.id).length;
+    fim.hidden = i + 1 < ap.total;
+    if (!fim.hidden) {
+      fim.innerHTML = 'Último diapositivo.' + (nq && !publico ? '<button type="button" class="btn p fim-pr" id="fimpr">Praticar com ' + nq + ' perguntas dos testes →</button>' : '');
+      if ($('#fimpr')) $('#fimpr').onclick = function () { pratica(true); };
+    }
   }
 
   canal.onmessage = function (e) {
@@ -311,6 +415,7 @@
   document.addEventListener('keydown', function (e) {
     if (!ap || main.classList.contains('modo-paginas')) return;
     if (main.classList.contains('modo-flash')) return teclaFlash(e);
+    if (main.classList.contains('modo-pratica')) return;
     if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); ir(i + 1); }
     if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); ir(i - 1); }
     if (e.key === 'f') $('.palco').requestFullscreen();

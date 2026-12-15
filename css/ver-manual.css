@@ -13,3 +13,9 @@
 .vm-dlg iframe { flex: 1; width: 100%; border: 0; background: #fff; }
 body.vm-aberto { overflow: hidden; }
 @media (max-width: 820px) { .vm-dlg { width: 100vw; height: 100dvh; border-radius: 0; } }
+
+/* Botão da apresentação (azul, para se distinguir do do manual) e janela da apresentação */
+.vm-btn.vm-ap-btn { color: #fff; background: #0b57b7; }
+.vm-btn.vm-ap-btn:focus-visible { outline-color: #f5b700; }
+.vm-btn + .vm-btn { margin-left: .35rem; }
+.vm-apres { z-index: 99991; }

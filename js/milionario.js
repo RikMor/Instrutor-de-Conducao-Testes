@@ -353,7 +353,7 @@
   // O endereço vem de js/ver-manual.js (ligação em js/manual-refs.js ou procura automática no manual).
   const manBtn = (q) => {
     if (!window.VerManual || q.a < 0) return '';
-    return `<button class="b" data-man="${esc(window.VerManual.destino(q))}">📖 Manual</button>`;
+    return `<button class="b" data-man="${esc(window.VerManual.destino(q))}">📖 Manual</button>` + window.VerManual.btnAp(q, 'b');
   };
 
   /* ---------- menu e ecrãs iniciais ---------- */
