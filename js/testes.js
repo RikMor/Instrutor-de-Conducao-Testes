@@ -187,7 +187,7 @@ function cfgForm(mp, back) {
       )
       .join('') +
     `</div>
-<div class="box"><b>Tempo</b><label><input type="radio" name="tm" value="1" checked> Com limite: <input type="number" id="qm" value="120" min="1"> minutos</label><label><input type="radio" name="tm" value="0"> Sem limite de tempo</label></div>
+<div class="box"><b>Tempo</b><label><input type="radio" name="tm" value="1"> Com limite: <input type="number" id="qm" value="120" min="1"> minutos</label><label><input type="radio" name="tm" value="0" checked> Sem limite de tempo</label></div>
 <div class="box"><b>Ordem das perguntas</b><label><input type="radio" name="qo" value="sh" checked> Baralhadas</label><label><input type="radio" name="qo" value="orig"> Pela ordem original dos testes</label></div>
 ${'<details class="box" id="qpk"><summary><b>Escolher as perguntas à mão</b> <small id="qpc"></small></summary><p><small>Por defeito entram todas as perguntas dos testes marcados em Temas. Abre um teste e tira as que não queres.</small></p><p id="qpn" hidden><small>Marca primeiro um teste em Temas.</small></p><div id="qpl"></div></details>'}
 ${mp ? '' : '<div class="box"><label><input type="checkbox" id="qi"> Mostrar a resposta certa logo depois de responder</label></div>'}
@@ -198,6 +198,7 @@ ${mp ? '' : '<button class="btn p" id="go">Começar teste</button>'} <small id="
   };
   const upd = () => {
     $('#qmax').textContent = '(disponíveis: ' + pool().length + ')';
+    $('#qn').value = Math.max(1, pool().length); // por defeito, todas as perguntas disponíveis
     if (window.syncPick) window.syncPick();
   };
   window.syncPick = null;
