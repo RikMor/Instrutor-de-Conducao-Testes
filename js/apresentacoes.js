@@ -234,7 +234,7 @@
         mostrarPr();
       };
     });
-    el.querySelectorAll('[data-sl]').forEach(function (b) { b.onclick = function () { pratica(false); ir(Number(b.dataset.sl) - 1); scrollTo(0, 0); }; });
+    el.querySelectorAll('[data-sl]').forEach(function (b) { b.onclick = function () { window.VerManual.abrirAp(ap.id, Number(b.dataset.sl)); }; });
     var clique = function (id, fn) { var b = el.querySelector(id); if (b) b.onclick = fn; };
     clique('#pr-seg', function () { pr.i++; pr.resp = null; mostrarPr(); el.scrollIntoView({ block: 'start' }); });
     clique('#pr-mist', function () { recomecarPr(doFiltro(), true); });
