@@ -158,3 +158,24 @@ body.publico .palco { height: 100vh; aspect-ratio: auto; border-radius: 0; box-s
 /* ---------- Dentro da janela dos testes (apresentacoes.html?embed=1) ---------- */
 .embed .topo, .embed .cabeca #sair, .embed #janela { display: none; }
 .embed .wrap { padding-top: .8rem; }
+
+/* Escolher a resposta e depois confirmar */
+.pr-opt.sel { border-color: var(--cor); background: color-mix(in srgb, var(--cor) 12%, transparent); }
+.pr-opt.sel:hover:not(:disabled) { border-color: var(--cor); }
+
+/* Botões do último diapositivo (praticar e jogos) */
+.fim .fim-pr { display: block; margin-top: .6rem; text-align: center; text-decoration: none; }
+.fim a.btn { color: inherit; }
+
+/* Janela com o diapositivo por cima do teste */
+body.sp-aberto { overflow: hidden; }
+.slide-pop { position: fixed; inset: 0; z-index: 99995; display: grid; place-items: center; padding: 1rem; background: rgba(0, 0, 0, .72); }
+.slide-pop[hidden] { display: none; }
+.sp-dlg { width: min(1100px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: .7rem; padding: .8rem; border: 1px solid var(--bd); border-radius: var(--r); background: var(--bg); color: var(--fg); box-shadow: var(--sh); }
+.sp-h { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.sp-h b { min-width: 0; font-size: 1.02rem; }
+.sp-h .btn, .sp-bar .btn { min-height: 40px; padding: .3rem .9rem; }
+.sp-img { min-height: 0; border-radius: 10px; background: #000; overflow: hidden; }
+.sp-img img { display: block; width: 100%; max-height: calc(100vh - 11rem); object-fit: contain; }
+.sp-bar { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+.sp-bar strong { min-width: 4.4rem; text-align: center; font-variant-numeric: tabular-nums; }

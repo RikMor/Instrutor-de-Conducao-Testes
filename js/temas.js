@@ -36,7 +36,39 @@
       : '<span class="tm-bd ok">✅ Correção oficial</span>';
   }
   var EX = new Set();
+
+  // ---------- Perguntas de uma apresentação (?ap=<id>) ----------
+  // Os botões do último diapositivo (apresentacoes.html) abrem os jogos com ?ap=psi-03, por exemplo.
+  // Nesse caso o menu de temas é trocado por um aviso e só entram as perguntas ligadas a essa apresentação
+  // (as mesmas que a apresentação mostra em "Perguntas dos testes").
+  var APID = new URLSearchParams(location.search).get('ap');
+  var apIds = null;
+  function ap() {
+    if (!APID) return null;
+    if (!apIds) {
+      apIds = new Set();
+      var VM = window.VerManual, vistas = {};
+      Q.forEach(function (q) {
+        if (!VM || q.a < 0) return;
+        var k = VM.chave(q);
+        if (vistas[k] || !VM.apRefs(q).some(function (r) { return r[0] === APID; })) return;
+        vistas[k] = 1; // a mesma pergunta em vários testes conta uma vez
+        apIds.add(q.id);
+      });
+    }
+    var info = (window.AP_INFO && window.AP_INFO[APID]) || [];
+    return { id: APID, n: apIds.size, titulo: info[2] || APID, num: info[1] };
+  }
+  function htmlAp() {
+    var a = ap();
+    return (
+      '<div class="tm tm-ap"><b class="tm-h">Perguntas da apresentação</b>' +
+      '<p><b>' + esc(a.titulo) + '</b><br><small>' + a.n + (a.n === 1 ? ' pergunta' : ' perguntas') + ' dos testes ligadas a esta apresentação.</small></p>' +
+      '<a class="tm-of" href="' + location.pathname.split('/').pop() + '">Usar todos os temas</a></div>'
+    );
+  }
   function html(sel) {
+    if (APID) return htmlAp();
     var subs = [];
     T.forEach(function (t) {
       if (subs.indexOf(t.s) < 0) subs.push(t.s);
@@ -150,12 +182,17 @@
   }
   function ler(raiz) {
     var s = new Set();
+    if (APID) { // sem menu: todos os testes marcados, quem filtra é tem()
+      T.forEach(function (t, i) { s.add(i); });
+      return s;
+    }
     raiz.querySelectorAll('.tm-tc:checked').forEach(function (c) {
       s.add(+c.value);
     });
     return s;
   }
   function bind(raiz, cb0) {
+    if (APID) return cb0 && cb0();
     var sync = pick(raiz, cb0),
       cb = function () {
         sync();
@@ -196,7 +233,8 @@
     });
   }
   function tem(sel, q) {
+    if (APID) { ap(); return apIds.has(q.id); }
     return tem0(sel, q) && !EX.has(q.id);
   }
-  window.Temas = { html: html, bind: bind, ler: ler, tem: tem, EX: EX };
+  window.Temas = { html: html, bind: bind, ler: ler, tem: tem, EX: EX, ap: ap };
 })();

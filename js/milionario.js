@@ -360,7 +360,11 @@
   /* ---------- menu e ecrãs iniciais ---------- */
   const ensureSel = () => { if (!CFG.sel) CFG.sel = new Set(window.TESTS.map((t, i) => i)); };
   const topBar = (back) => `<div class="top">${back ? '<button class="tb" data-act="menu0">← Menu</button>' : '<a class="tb" href="index.html">Voltar ao início</a>'}<span class="sp"></span>${soundBtn()}</div>`;
-  const themesBox = () => `<div class="box">${Temas.html(CFG.sel)}</div><div class="box"><label><input type="checkbox" id="wu" ${CFG.withU ? 'checked' : ''}> <span>Incluir perguntas com resposta não confirmada <small id="uc"></small></span></label></div>`;
+  // Com ?ap=<apresentação> (botão do último diapositivo) entram só as perguntas dessa apresentação, todas (também as não confirmadas).
+  const themesBox = () => `<div class="box">${Temas.html(CFG.sel)}</div>` + (Temas.ap()
+    ? '<span hidden><input type="checkbox" id="wu" checked><small id="uc"></small></span>'
+    : `<div class="box"><label><input type="checkbox" id="wu" ${CFG.withU ? 'checked' : ''}> <span>Incluir perguntas com resposta não confirmada <small id="uc"></small></span></label></div>`);
+  const MIN_PERG = Temas.ap() ? 6 : 30; // uma fase tem 6 perguntas
 
   // Menu principal: Solo, Multijogador, Coleções.
   function renderMenu() {
@@ -434,8 +438,8 @@ ${sec('Multijogador', 'No multijogador (até 4 jogadores, todos contra todos) a 
     CFG.withU = wu;
     $('#uc').textContent = '(' + ELIG.filter((q) => q.u).length + ' no total)';
     const n = ELIG.filter((q) => Temas.tem(sel, q) && (wu || !q.u)).length;
-    $('#avail').textContent = n >= 30 ? n + ' perguntas disponíveis' + ($('#go').dataset.act === 'start' ? ' · ' + Math.max(1, Math.round(n / QPISO)) + (Math.round(n / QPISO) <= 1 ? ' andar' : ' andares') : '') : 'Escolhe mais temas: são precisas pelo menos 30 perguntas.';
-    $('#go').disabled = n < 30;
+    $('#avail').textContent = n >= MIN_PERG ? n + ' perguntas disponíveis' + ($('#go').dataset.act === 'start' ? ' · ' + Math.max(1, Math.round(n / QPISO)) + (Math.round(n / QPISO) <= 1 ? ' andar' : ' andares') : '') : (Temas.ap() ? 'Esta apresentação tem poucas perguntas: são precisas pelo menos ' + MIN_PERG + '.' : 'Escolhe mais temas: são precisas pelo menos 30 perguntas.');
+    $('#go').disabled = n < MIN_PERG;
   }
 
   /* ---------- mapa ---------- */
@@ -931,5 +935,6 @@ ${sec('Multijogador', 'No multijogador (até 4 jogadores, todos contra todos) a 
   window.MILIONARIO = { ELIG, PRIZE, score, keepOrder, shuffle, esc, cap, money, rnd, app, SFX, store, cfg: () => CFG, renderStart: renderMenu };
 
   if (!QS.length) app.innerHTML = '<p style="padding:2rem">Não foi possível carregar as perguntas. Verifica a ligação e o código de acesso e tenta outra vez.</p>';
+  else if (Temas.ap()) renderSolo(); // veio de uma apresentação: vai direto para o Solo
   else renderMenu();
 })();

@@ -81,6 +81,7 @@
   // Passo 1: cartões das disciplinas. Passo 2: as apresentações da disciplina escolhida.
   function lista() {
     ap = null;
+    fecharSlide();
     main.className = '';
     var slides = LISTA.reduce(function (t, a) { return t + a.total; }, 0);
     if (!disc) {
@@ -131,7 +132,7 @@
       (ap.flash ? '<button class="btn" id="flashbt">Flashcards</button>' : '') +
       (daAp(ap.id).length ? '<button class="btn" id="pratbt">Perguntas dos testes (' + daAp(ap.id).length + ')</button>' : '') + '</div></div>' +
       '<aside class="lateral so-orador"><div class="painel"><h2>O que representa</h2><p class="guiao" id="guiao"></p><p class="onde" id="onde" hidden></p></div>' +
-      '<div class="painel detalhe"><h2>A seguir</h2><img class="seguinte" id="prox" alt="Diapositivo seguinte"><p class="fim" id="fim" hidden>Último diapositivo.</p></div></aside></div>' +
+      '<div class="painel detalhe"><h2>A seguir</h2><img class="seguinte" id="prox" alt="Diapositivo seguinte"><div class="fim" id="fim" hidden>Último diapositivo.</div></div></aside></div>' +
       '<div class="vista" id="vista" hidden></div><div class="flash" id="flash" hidden></div><div class="pratica" id="pratica" hidden></div>';
     $('.palco').onclick = function () { ir(i + 1); };
     if (!publico) {
@@ -170,27 +171,32 @@
   };
   var daAp = function (id) { return indice()[id] || []; };
 
-  var pr = { todas: [], lista: [], i: 0, resp: null, certas: 0, erradas: [], so: 0, slide: 0 }; // so = só as do diapositivo nº so (0 = todas)
+  // sel = opção marcada mas ainda não confirmada; resp = opção confirmada; apId = apresentação a que o teste pertence
+  var pr = { apId: null, todas: [], lista: [], i: 0, sel: null, resp: null, certas: 0, erradas: [], so: 0, slide: 0 }; // so = só as do diapositivo nº so (0 = todas)
   var LETRA = function (k) { return String.fromCharCode(97 + k); };
 
   function pratica(ligar) {
     if (ligar && main.classList.contains('modo-flash')) flash(false);
     if (ligar && main.classList.contains('modo-paginas')) paginas(false);
     main.classList.toggle('modo-pratica', ligar);
-    $('#pratbt').textContent = ligar ? 'Ver slides' : 'Perguntas dos testes (' + daAp(ap.id).length + ')';
+    $('#pratbt').textContent = ligar ? '← Voltar à apresentação' : 'Perguntas dos testes (' + daAp(ap.id).length + ')';
     var p = $('#pratica');
     p.hidden = !ligar;
-    if (!ligar) return;
-    pr.todas = daAp(ap.id);
+    if (!ligar) return fecharSlide(); // o teste fica guardado: ao voltar às perguntas continuas onde estavas
     pr.slide = i + 1; // o diapositivo em que estava
-    pr.so = 0;
-    recomecarPr(pr.todas, false);
+    if (pr.apId === ap.id) mostrarPr(); // mesma apresentação: continua o teste
+    else {
+      pr.apId = ap.id;
+      pr.todas = daAp(ap.id);
+      pr.so = 0;
+      recomecarPr(pr.todas, false);
+    }
     p.scrollIntoView({ block: 'start' });
   }
 
   function recomecarPr(lista, misturar) {
     pr.lista = misturar ? baralhar(lista) : lista.slice();
-    pr.i = 0; pr.resp = null; pr.certas = 0; pr.erradas = [];
+    pr.i = 0; pr.sel = null; pr.resp = null; pr.certas = 0; pr.erradas = [];
     mostrarPr();
   }
   var doFiltro = function () { return pr.so ? pr.todas.filter(function (x) { return x.n === pr.so; }) : pr.todas; };
@@ -199,8 +205,12 @@
     var el = $('#pratica'), T = window.TESTS || [];
     var nSlide = pr.slide ? pr.todas.filter(function (x) { return x.n === pr.slide; }).length : 0;
     var chip = function (v, txt) { return '<button type="button" class="chip" data-so="' + v + '" aria-pressed="' + (pr.so === v) + '">' + txt + '</button>'; };
-    var html = '<div class="fc-topo"><div class="ap-chips">' + chip(0, 'Todas · ' + pr.todas.length) +
-      (nSlide ? chip(pr.slide, 'Diapositivo ' + pr.slide + ' · ' + nSlide) : '') + '</div><button type="button" class="btn" id="pr-mist">Baralhar</button></div>';
+    var nDe = function (s) { return pr.todas.filter(function (x) { return x.n === s; }).length; };
+    var html = '<div class="fc-topo"><button type="button" class="btn" id="pr-voltar">← Voltar à apresentação</button>' +
+      '<button type="button" class="btn" id="pr-slide">🎞️ Ver slide</button><button type="button" class="btn" id="pr-mist">Baralhar</button></div>' +
+      '<div class="fc-topo"><div class="ap-chips">' + chip(0, 'Todas · ' + pr.todas.length) +
+      (nSlide ? chip(pr.slide, 'Diapositivo ' + pr.slide + ' · ' + nSlide) : '') +
+      (pr.so && pr.so !== pr.slide ? chip(pr.so, 'Diapositivo ' + pr.so + ' · ' + nDe(pr.so)) : '') + '</div></div>';
     if (!pr.lista.length) {
       html += '<p class="fc-msg">Não há perguntas dos testes ligadas a este diapositivo.</p>';
     } else if (pr.i >= pr.lista.length) {
@@ -212,10 +222,12 @@
       html += '<div class="fc-prog"><i style="width:' + (pr.i / pr.lista.length * 100) + '%"></i></div><div class="pr-carta"><small>Pergunta ' + (pr.i + 1) + ' / ' + pr.lista.length + ' · ' + texto(q.s) +
         (T[q.t[0]] ? ' · ' + texto(T[q.t[0]].n) : '') + (it.n ? ' · diapositivo ' + it.n : '') + '</small><p class="fc-q">' + texto(q.q) + '</p>' +
         q.o.map(function (o, k) {
-          var cl = r == null ? '' : k === q.a ? ' ok' : k === r ? ' ko' : '';
-          return '<button type="button" class="pr-opt' + cl + '" data-k="' + k + '"' + (r == null ? '' : ' disabled') + '><b>' + LETRA(k) + ')</b> ' + texto(o) + '</button>';
+          var cl = r == null ? (pr.sel === k ? ' sel' : '') : k === q.a ? ' ok' : k === r ? ' ko' : '';
+          return '<button type="button" class="pr-opt' + cl + '" data-k="' + k + '"' + (r == null ? ' aria-pressed="' + (pr.sel === k) + '"' : ' disabled') + '><b>' + LETRA(k) + ')</b> ' + texto(o) + '</button>';
         }).join('');
-      if (r != null) {
+      if (r == null) {
+        html += '<div class="fc-acoes"><button type="button" class="btn p" id="pr-conf"' + (pr.sel == null ? ' disabled' : '') + '>Confirmar resposta</button></div>';
+      } else {
         html += '<div class="pr-ex"><b>' + (r === q.a ? 'Certo!' : 'Errado.') + ' Resposta certa: ' + LETRA(q.a) + ')</b>' + (q.u ? ' <span class="pr-nc">resposta não confirmada</span>' : '') + (q.e || '') +
           '<div class="pr-lig">' + window.VerManual.btnManual(q) + (it.n ? ' <button type="button" class="vm-btn vm-ap-btn" data-sl="' + it.n + '">🎞️ Ver o diapositivo ' + it.n + '</button>' : '') + '</div></div>' +
           '<div class="fc-acoes"><button type="button" class="btn p" id="pr-seg">' + (ultima ? 'Ver resultado' : 'Seguinte →') + '</button></div>';
@@ -225,21 +237,71 @@
     el.innerHTML = html;
 
     el.querySelectorAll('[data-so]').forEach(function (b) { b.onclick = function () { pr.so = Number(b.dataset.so); recomecarPr(doFiltro(), false); }; });
+    // Clicar numa opção só a marca (pode mudar); a resposta conta quando carregas em "Confirmar resposta".
     el.querySelectorAll('.pr-opt').forEach(function (b) {
       b.onclick = function () {
         if (pr.resp != null) return;
-        var q = pr.lista[pr.i].q;
-        pr.resp = Number(b.dataset.k);
-        if (pr.resp === q.a) pr.certas++; else pr.erradas.push(pr.lista[pr.i]);
+        pr.sel = Number(b.dataset.k);
         mostrarPr();
       };
     });
-    el.querySelectorAll('[data-sl]').forEach(function (b) { b.onclick = function () { window.VerManual.abrirAp(ap.id, Number(b.dataset.sl)); }; });
+    el.querySelectorAll('[data-sl]').forEach(function (b) { b.onclick = function () { verSlide(Number(b.dataset.sl)); }; });
     var clique = function (id, fn) { var b = el.querySelector(id); if (b) b.onclick = fn; };
-    clique('#pr-seg', function () { pr.i++; pr.resp = null; mostrarPr(); el.scrollIntoView({ block: 'start' }); });
+    clique('#pr-conf', function () {
+      if (pr.sel == null || pr.resp != null) return;
+      var q = pr.lista[pr.i].q;
+      pr.resp = pr.sel;
+      if (pr.resp === q.a) pr.certas++; else pr.erradas.push(pr.lista[pr.i]);
+      mostrarPr();
+    });
+    clique('#pr-voltar', function () { pratica(false); });
+    // Ver slide: janela por cima do teste (não sai das perguntas). Abre no diapositivo da pergunta, ou no que estavas.
+    clique('#pr-slide', function () { var it = pr.lista[pr.i]; verSlide((it && pr.i < pr.lista.length && it.n) || pr.slide || 1); });
+    clique('#pr-seg', function () { pr.i++; pr.sel = null; pr.resp = null; mostrarPr(); el.scrollIntoView({ block: 'start' }); });
     clique('#pr-mist', function () { recomecarPr(doFiltro(), true); });
     clique('#pr-recomecar', function () { recomecarPr(doFiltro(), false); });
     clique('#pr-erradas', function () { recomecarPr(pr.erradas, true); });
+  }
+
+  // ---------- Janela com o diapositivo (por cima do teste, sem o interromper) ----------
+  var pop = null, pn = 0; // pn = diapositivo mostrado (0 = o primeiro)
+  function verSlide(n) { // n = nº do diapositivo (1, 2, ...)
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.className = 'slide-pop';
+      pop.innerHTML = '<div class="sp-dlg" role="dialog" aria-modal="true" aria-label="Diapositivo">' +
+        '<div class="sp-h"><b id="sp-tit"></b><button type="button" class="btn" id="sp-x">Fechar</button></div>' +
+        '<div class="sp-img"><img id="sp-img" alt=""></div>' +
+        '<div class="sp-bar"><button type="button" class="btn" id="sp-ant">← Anterior</button><strong id="sp-num"></strong><button type="button" class="btn" id="sp-seg">Seguinte →</button></div></div>';
+      document.body.appendChild(pop);
+      pop.onclick = function (e) { if (e.target === pop) fecharSlide(); };
+      pop.querySelector('#sp-x').onclick = fecharSlide;
+      pop.querySelector('#sp-ant').onclick = function () { mostrarSlide(pn - 1); };
+      pop.querySelector('#sp-seg').onclick = function () { mostrarSlide(pn + 1); };
+    }
+    pop.hidden = false;
+    document.body.classList.add('sp-aberto');
+    mostrarSlide((Number(n) || 1) - 1);
+    pop.querySelector('#sp-x').focus();
+  }
+  function mostrarSlide(k) {
+    pn = Math.max(0, Math.min(ap.total - 1, k));
+    var atual = pn, img = pop.querySelector('#sp-img');
+    pop.querySelector('#sp-tit').textContent = ap.titulo;
+    pop.querySelector('#sp-num').textContent = (pn + 1) + ' / ' + ap.total;
+    pop.querySelector('#sp-ant').disabled = pn === 0;
+    pop.querySelector('#sp-seg').disabled = pn === ap.total - 1;
+    img.removeAttribute('src');
+    img.alt = 'A carregar…';
+    dados(pn).then(function (d) {
+      if (atual !== pn) return;
+      img.src = 'data:image/webp;base64,' + d.img;
+      img.alt = 'Diapositivo ' + (pn + 1);
+    }, function () { if (atual === pn) img.alt = 'Não foi possível carregar este diapositivo.'; });
+  }
+  function fecharSlide() {
+    if (pop) pop.hidden = true;
+    document.body.classList.remove('sp-aberto');
   }
 
   // ---------- Flashcards ----------
@@ -404,15 +466,30 @@
     var fim = $('#fim'), nq = daAp(ap.id).length;
     fim.hidden = i + 1 < ap.total;
     if (!fim.hidden) {
-      fim.innerHTML = 'Último diapositivo.' + (nq && !publico ? '<button type="button" class="btn p fim-pr" id="fimpr">Praticar com ' + nq + ' perguntas dos testes →</button>' : '');
+      fim.innerHTML = 'Último diapositivo.' + (nq && !publico ? '<button type="button" class="btn p fim-pr" id="fimpr">Praticar com ' + nq + ' perguntas dos testes →</button>' +
+        botaoJogo('Torre_das_Cartas.html', '🗼 Jogar a Torre das Cartas com as ' + nq + ' perguntas →', 1, nq) +
+        botaoJogo('milionario.html', '🎯 Jogar Quem quer ser milionário com as ' + nq + ' perguntas →', 6, nq) : '');
       if ($('#fimpr')) $('#fimpr').onclick = function () { pratica(true); };
     }
+  }
+
+  // Botão que abre um dos jogos só com as perguntas desta apresentação (o jogo lê ?ap=<id>; ver js/temas.js).
+  // Abre noutro separador para não perderes o sítio da apresentação. O milionário precisa de pelo menos 6 perguntas (1 fase).
+  function botaoJogo(ficheiro, texto, minimo, nq) {
+    if (nq < minimo) return '<button type="button" class="btn fim-pr" disabled title="São precisas pelo menos ' + minimo + ' perguntas">' + texto + '</button>';
+    return '<a class="btn fim-pr" href="' + ficheiro + '?ap=' + encodeURIComponent(ap.id) + '" target="_blank" rel="noopener">' + texto + '</a>';
   }
 
   canal.onmessage = function (e) {
     if (ap && ap.id === e.data.id) ir(e.data.n, true);
   };
   document.addEventListener('keydown', function (e) {
+    if (ap && pop && !pop.hidden) { // janela do diapositivo aberta: Esc fecha, setas mudam de diapositivo
+      if (e.key === 'Escape') fecharSlide();
+      if (e.key === 'ArrowLeft') mostrarSlide(pn - 1);
+      if (e.key === 'ArrowRight') mostrarSlide(pn + 1);
+      return;
+    }
     if (!ap || main.classList.contains('modo-paginas')) return;
     if (main.classList.contains('modo-flash')) return teclaFlash(e);
     if (main.classList.contains('modo-pratica')) return;

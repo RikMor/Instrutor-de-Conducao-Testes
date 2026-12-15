@@ -2419,4 +2419,5 @@ function tmInfo() {
     : 'Escolhe pelo menos um teste.';
   document.getElementById('go').disabled = !n;
 }
-render();
+if (Temas.ap()) menu(); // veio de uma apresentação (?ap=...): vai direto para o menu com as perguntas dela
+else render();
