@@ -91,6 +91,7 @@
     const opcoes = q.o.map((t, i) => ({ t, ok: i === q.a }));
     return {
       id: q.id,
+      qo: q.q, // enunciado original (para ligar à apresentação)
       q: q.q.replace(/^Ficha \d+(?: \([^)]*\))? — /, '').replace(/^Verdadeiro ou falso\?\s*«([\s\S]*?)»\.?\s*$/, '$1'),
       e: q.e || '',
       u: q.u,
@@ -816,7 +817,7 @@ ${sec('Multijogador', 'No multijogador (até 4 jogadores, todos contra todos) a 
       }).join('')}</div>${below}</div>`;
     }
     const modal = g.modal === 'col' ? `<div class="ov"><div class="dlg wide colw" role="dialog" aria-modal="true"><h2>Coleções</h2>${colHtml()}<div class="row"><button class="b go" data-act="mapclose" data-focus>Fechar</button></div></div></div>` : g.modal === 'map' ? `<div class="ov"><div class="dlg wide" role="dialog" aria-modal="true">${mapHtml(true)}<div class="row"><button class="b go" data-act="mapclose" data-focus>Fechar</button></div></div></div>` : g.modal === 'walk' ? `<div class="ov"><div class="dlg" role="dialog" aria-modal="true"><p>Se desistires, ficas com <b>${fmt(g.total)} pontos</b>. Tens a certeza?</p><div class="row"><button class="b go" data-act="walkyes" data-focus>Sim, desistir</button><button class="b" data-act="walkno">Continuar a jogar</button></div></div></div>` : '';
-    app.innerHTML = `<div class="top"><a class="tb" href="index.html">Início</a><span class="sp"></span>${soundBtn()}<button class="tb" data-act="manual">📖 Manual</button><button class="tb" data-act="walk">Desistir</button></div><div class="play">${panel}<section class="stage">${main}</section></div>${modal}`;
+    app.innerHTML = `<div class="top"><a class="tb" href="index.html">Início</a><span class="sp"></span>${soundBtn()}<button class="tb" data-act="manual">📖 Manual</button><button class="tb" data-act="apres">🎞️ Apresentações</button><button class="tb" data-act="walk">Desistir</button></div><div class="play">${panel}<section class="stage">${main}</section></div>${modal}`;
     const fo = document.querySelector('[data-focus]');
     if (fo) fo.focus({ preventScroll: true });
     if (ph === 'reveal') { const r = $('.reveal'); if (r) r.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); }
@@ -881,6 +882,7 @@ ${sec('Multijogador', 'No multijogador (até 4 jogadores, todos contra todos) a 
     colmodal: () => { G.modal = 'col'; view(); },
     mapclose: () => { G.modal = null; view(); },
     manual: () => manual(true),
+    apres: () => window.VerManual && window.VerManual.abrirLista(),
     mclose: () => manual(false),
     multigo: () => (window.mqOpen ? window.mqOpen() : alert('O multijogador não está disponível (precisa de ligação à internet).')),
     menu: renderSolo, menu0: renderMenu, solo: renderSolo, regras: renderRegras, multimenu: renderMulti, colecoes: renderCol,

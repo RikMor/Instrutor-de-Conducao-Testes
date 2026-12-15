@@ -24,6 +24,7 @@
      VerManual.btnManual(q)     só o botão do manual
      VerManual.btnAp(q, classe) só o(s) botão(ões) da apresentação (classe CSS opcional)
      VerManual.destino(q)       parte do endereço do manual:  <nota>?h=<frase>  ou  achar?p=...
+     VerManual.abrirLista()     abre a lista das apresentações por cima da página
      VerManual.apRefs(q)        [[id da apresentação, nº do diapositivo], ...]
      VerManual.chave(q)         chave da pergunta
    O clique é tratado aqui (um só ouvinte para a página toda).
@@ -52,7 +53,7 @@
   // Tem de dar o mesmo resultado que a função chave() de SO-NO-TEU-PC/ligar-apresentacoes.mjs.
   const nk = (s) => semHtml(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
   function chave(q) {
-    const t = nk(q.q) + '|' + (q.o || []).map((o) => nk(o && typeof o === 'object' ? o.t : o)).sort().join('|');
+    const t = nk(q.qo != null ? q.qo : q.q) + '|' + (q.o || []).map((o) => nk(o && typeof o === 'object' ? o.t : o)).sort().join('|');
     let h = 0x811c9dc5;
     for (let i = 0; i < t.length; i++) {
       h ^= t.charCodeAt(i);
@@ -131,6 +132,9 @@
     const aberta = Object.values(janelas).filter((c) => !c.hidden).pop();
     if (aberta) fechar(aberta.className.includes('vm-apres') ? 'apres' : 'manual');
   });
+  const abrirLista = () => mostrar('apres', '🎞️ Apresentações', 'apresentacoes.html?embed=1');
+
+  // Fase de captura: funciona mesmo dentro de janelas dos jogos que travam o clique (stopPropagation).
   document.addEventListener('click', (e) => {
     const t = e.target.closest && e.target.closest('[data-vm],[data-vap]');
     if (!t) return;
@@ -139,7 +143,7 @@
       const [id, n] = t.dataset.vap.split('|');
       abrirAp(id, n);
     } else abrir(t.dataset.vm);
-  });
+  }, true);
 
-  window.VerManual = { btn, btnManual, btnAp, destino, abrir, abrirAp, apRefs, chave };
+  window.VerManual = { btn, btnManual, btnAp, destino, abrir, abrirAp, abrirLista, apRefs, chave };
 })();

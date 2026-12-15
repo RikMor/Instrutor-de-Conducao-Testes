@@ -483,6 +483,9 @@ function toggleSound() {
 }
 
 // Abre o manual numa janela por cima do jogo (não perdes o sítio onde estás).
+function openApres() {
+  if (window.VerManual) window.VerManual.abrirLista();
+}
 function openManual() {
   if (window.VerManual) window.VerManual.abrir('');
 }
@@ -2102,6 +2105,7 @@ function optEnd() {
     '<button class="tb" data-snd aria-pressed="' + SOUND + '" onclick="toggleSound()">' +
     (SOUND ? 'Som ligado' : 'Som desligado') + '</button>' +
     '<button class="tb" onclick="openManual()">📖 Manual</button>' +
+    '<button class="tb" onclick="openApres()">🎞️ Apresentações</button>' +
     (inRun() ? '<button class="tb" onclick="giveUpAsk()">Desistir</button>' : '')
   );
 }
