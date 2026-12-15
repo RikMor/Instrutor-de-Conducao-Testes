@@ -179,3 +179,7 @@ body.sp-aberto { overflow: hidden; }
 .sp-img img { display: block; width: 100%; max-height: calc(100vh - 11rem); object-fit: contain; }
 .sp-bar { display: flex; align-items: center; justify-content: center; gap: 1rem; }
 .sp-bar strong { min-width: 4.4rem; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Ver slide e Baralhar: na barra, só no modo das perguntas */
+#slidebt, #mistbt { display: none; }
+.modo-pratica #slidebt, .modo-pratica #mistbt { display: inline-flex; }
