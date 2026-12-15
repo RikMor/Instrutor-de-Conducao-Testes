@@ -7,7 +7,7 @@
 
    Ecrãs (variável scr):
      menu -> blinds (escolher combate; ou ignorar um combate -> etiqueta, como no Balatro)
-          -> battle -> shop (relíquias, cartas e packs; já não há recompensa de cartas à parte)
+          -> battle -> shop (relíquias, cartas/tarots e packs; já não há recompensa de cartas à parte)
           -> [pack: escolher 1 ou 2 itens de um pack] -> blinds ... -> [rest após boss] -> win | over
      O ecrã final (over / win) mostra a causa e todas as perguntas respondidas (certas e erradas).
 
@@ -847,12 +847,24 @@ function pay(b) {
   return true;
 }
 
-// Comprar uma carta ou uma relíquia na loja (os tarots vêm nos packs).
-function buyCard(id) {
-  if (!pay(pr(id))) return;
-  G.deck.push(id);
-  G.shop.cards.splice(G.shop.cards.indexOf(id), 1);
-  msg = 'Compraste ' + CARDS[id].n + '.';
+// Comprar o item k da zona "Cartas" da loja: uma carta (vai para o baralho) ou um tarot (vai para a tua lista).
+function buyCard(k) {
+  var x = G.shop.cards[k];
+  if (!x) return;
+  if (x.t == 'tar') {
+    if (G.tar.length >= G.ts) {
+      msg = 'Não tens espaço para mais tarots: usa um primeiro.';
+      return render();
+    }
+    if (!pay(TR[x.id].p)) return;
+    G.tar.push(x.id);
+    msg = 'Compraste ' + TR[x.id].n + '.';
+  } else {
+    if (!pay(pr(x.id))) return;
+    G.deck.push(x.id);
+    msg = 'Compraste ' + CARDS[x.id].n + '.';
+  }
+  G.shop.cards.splice(k, 1);
   render();
 }
 function buyRel(k) {
@@ -876,7 +888,7 @@ function buyPot() {
   render();
 }
 
-// Atualizar a loja: troca as cartas e as relíquias à venda (começa em 5 moedas e sobe 1 de cada vez).
+// Atualizar a loja: troca as relíquias e as cartas/tarots à venda (começa em 5 moedas e sobe 1 de cada vez).
 function rrCost() {
   return G.shop.fr > 0 ? 0 : (hasRel('dado') ? 3 : 5) + G.shop.rr;
 }
@@ -898,23 +910,22 @@ function rollCards(n) {
   });
 }
 
-// Põe à venda 2 cartas (zona do cupão) e 2 itens em cima (como as casas dos jokers do Balatro):
-// cada um é à sorte uma relíquia (que ainda não tenhas), um tarot ou uma carta.
+// Põe à venda 2 relíquias em cima (só relíquias, que ainda não tenhas) e 2 itens na zona das cartas:
+// cada um é à sorte uma carta ou um tarot (30% de ser tarot).
 function stock() {
   var r = sh(
       Object.keys(RL).filter(function (k) {
         return !hasRel(k);
       }),
     ),
-    top = [];
-  G.shop.cards = rollCards(2);
+    top = [],
+    cards = [];
   for (var n = 0; n < 2; n++) {
-    var x = Math.random();
-    if (x < 0.6 && r.length) top.push({ t: 'rel', id: r.pop() });
-    else if (x < 0.8) top.push({ t: 'tar', id: randTarot() });
-    else top.push({ t: 'card', id: rollCards(1)[0] });
+    if (r.length) top.push({ t: 'rel', id: r.pop() });
+    cards.push(Math.random() < 0.3 ? { t: 'tar', id: randTarot() } : { t: 'card', id: rollCards(1)[0] });
   }
   G.shop.top = top;
+  G.shop.cards = cards;
 }
 
 // Tira um item da fila de cima da loja.
@@ -924,27 +935,10 @@ function removeTop(t, id) {
   });
 }
 
-// Comprar o item i da fila de cima: relíquia, tarot (vai para a tua lista) ou carta (vai para o baralho).
+// Comprar a relíquia i da fila de cima da loja.
 function buyTop(i) {
   var x = G.shop.top[i];
-  if (!x) return;
-  if (x.t == 'rel') return buyRel(x.id);
-  if (x.t == 'tar') {
-    if (G.tar.length >= G.ts) {
-      msg = 'Não tens espaço para mais tarots: usa um primeiro.';
-      return render();
-    }
-    if (!pay(TR[x.id].p)) return;
-    G.tar.push(x.id);
-    removeTop('tar', x.id);
-    msg = 'Compraste ' + TR[x.id].n + '.';
-    return render();
-  }
-  if (!pay(pr(x.id))) return;
-  G.deck.push(x.id);
-  removeTop('card', x.id);
-  msg = 'Compraste ' + CARDS[x.id].n + '.';
-  render();
+  if (x) buyRel(x.id);
 }
 
 // ---- Packs (como no Balatro): compras o pack, abre-se e escolhes 1 (ou 2, nos mega) dos itens. ----
@@ -1363,7 +1357,7 @@ function enter() {
   render();
 }
 
-// Abre a loja (como a do Balatro): 2 relíquias, 2 cartas (e a poção) e 2 packs. As etiquetas guardadas
+// Abre a loja (como a do Balatro): 2 relíquias, 2 itens de carta ou tarot (e a poção) e 2 packs. As etiquetas guardadas
 // (Cupão, Oferta, Dados) aplicam-se agora e gastam-se.
 function shop() {
   var s = (G.shop = {
@@ -2243,7 +2237,7 @@ function render() {
       '<li><b>Perguntas:</b> para jogar uma carta tens de acertar numa pergunta. Se acertares, a carta funciona; se errares, falha e gasta a energia na mesma.</li>' +
       '<li><b>Sequência 🔥:</b> respostas certas seguidas dão mais dano, e a cada 3 certas seguidas ganhas +1 energia.</li>' +
       '<li><b>Efeitos:</b> <b>Vulnerável</b> (o inimigo leva +50% de dano), <b>Fraco</b> (o inimigo bate -25%), <b>Veneno</b> (dano no fim de cada turno, e vai baixando), <b>Força</b> (+dano em todos os ataques) e <b>Exaurir</b> (a carta só volta no próximo combate).</li>' +
-      '<li><b>Loja:</b> depois de cada combate ganhas moedas 💰 (e ganhas ainda 💰 3 por cada resposta certa, sem limite) e recuperas um pouco de vida. Na loja (como no Balatro) há 2 itens em cima (<b>relíquias</b>, <b>tarots</b> ou <b>cartas</b>), <b>cartas</b> em baixo à esquerda e <b>packs</b> em baixo à direita. Podes <b>atualizar</b> a loja por 💰 5 (sobe 1 de cada vez).</li>' +
+      '<li><b>Loja:</b> depois de cada combate ganhas moedas 💰 (e ganhas ainda 💰 3 por cada resposta certa, sem limite) e recuperas um pouco de vida. Na loja (como no Balatro) há 2 <b>relíquias</b> em cima, <b>cartas</b> ou <b>tarots</b> em baixo à esquerda e <b>packs</b> em baixo à direita. Podes <b>atualizar</b> a loja por 💰 5 (sobe 1 de cada vez).</li>' +
       '<li><b>Relíquias:</b> só podes ter ' + MAXR + ' ao mesmo tempo. Para ficares com outra, <b>vende</b> uma (recebes metade do preço).</li>' +
       '<li><b>Packs:</b> ao comprar um pack, ele abre e escolhes 1 dos itens (2 nos <b>Mega</b>). O <b>Pack Arcano</b> tem tarots (o que escolheres é usado logo), o <b>Pack Padrão</b> tem cartas e o <b>Pack do Bobo</b> tem relíquias. Os packs <b>Jumbo</b> e <b>Mega</b> têm mais opções.</li>' +
       '<li><b>Tarots:</b> mexem nas cartas do teu baralho (duplicar, eliminar, melhorar, transformar). Quando precisam de cartas, <b>em combate</b> escolhes entre as cartas da tua <b>mão</b> (e o efeito é imediato); <b>na loja ou nos packs</b> aparecem umas 5 cartas do teu baralho, tiradas à sorte. Só tens espaço para 2 tarots e não os podes usar enquanto respondes a uma pergunta.</li>' +
@@ -2345,20 +2339,17 @@ function render() {
     h +=
       '<div class="shp"><div class="shl"><button class="shn" onclick="leave()">Próxima<br>Rodada</button>' +
       '<button class="shr" ' + (G.gold < rrCost() ? 'disabled ' : '') + 'onclick="reroll()">Atualizar<b>' +
-      (rrCost() ? '💰 ' + rrCost() : 'GRÁTIS') + '</b></button></div><div class="shm"><div class="shi" data-lbl="Relíquias, tarots e cartas">';
+      (rrCost() ? '💰 ' + rrCost() : 'GRÁTIS') + '</b></button></div><div class="shm"><div class="shi" data-lbl="Relíquias">';
     sp.top.forEach(function (x, k) {
-      var cb = 'buyTop(' + k + ')',
-        p = price(x.t == 'rel' ? RL[x.id].p : x.t == 'tar' ? TR[x.id].p : pr(x.id));
-      h +=
-        '<div class="it">' + ptag(p) +
-        (x.t == 'rel' ? relBtn(x.id, cb, G.gold < p) : x.t == 'tar' ? tarBtn(x.id, cb, G.gold < p) : cardEl(x.id, k, cb, G.gold < p)) +
-        '</div>';
+      var p = price(RL[x.id].p);
+      h += '<div class="it">' + ptag(p) + relBtn(x.id, 'buyTop(' + k + ')', G.gold < p) + '</div>';
     });
     if (!sp.top.length) h += '<small class="mut">Esgotado. Atualiza a loja.</small>';
-    h += '</div><div class="sbt"><div class="shc" data-lbl="Cartas">';
-    sp.cards.forEach(function (id) {
-      var p = price(pr(id));
-      h += '<div class="it">' + ptag(p) + cardEl(id, 0, "buyCard('" + id + "')", G.gold < p) + '</div>';
+    h += '</div><div class="sbt"><div class="shc" data-lbl="Cartas e tarots">';
+    sp.cards.forEach(function (x, k) {
+      var cb = 'buyCard(' + k + ')',
+        p = price(x.t == 'tar' ? TR[x.id].p : pr(x.id));
+      h += '<div class="it">' + ptag(p) + (x.t == 'tar' ? tarBtn(x.id, cb, G.gold < p) : cardEl(x.id, 0, cb, G.gold < p)) + '</div>';
     });
     if (sp.pot) {
       var pp = price(25);
