@@ -2218,6 +2218,7 @@ function ownBar(useT, mini, canSell) {
 
 // Redesenha o ecrã conforme scr: home, col, rules, menu, battle, blinds, shop, reward, rest, over ou win.
 function render() {
+  guardar();
   var h = '',
     a = document.getElementById('app');
   if (scr == 'home') {
@@ -2419,5 +2420,48 @@ function tmInfo() {
     : 'Escolhe pelo menos um teste.';
   document.getElementById('go').disabled = !n;
 }
-if (Temas.ap()) menu(); // veio de uma apresentação (?ap=...): vai direto para o menu com as perguntas dela
+// ---------- Guardar a partida (para não perder tudo se a página recarregar) ----------
+// A partida em curso (G, o inimigo E, a pergunta aberta P, o ecrã, a loja/pack...) fica no localStorage a cada
+// passo e retoma-se ao abrir a página. A fila de perguntas QQ não se guarda: volta a ser baralhada.
+var CHAVE = 'estado_torre',
+  EM_JOGO = ['battle', 'blinds', 'shop', 'pack', 'rest', 'win'];
+function guardar() {
+  try {
+    if (!G) return;
+    if (scr == 'over' || (scr == 'home' && G.end)) return localStorage.removeItem(CHAVE); // a partida acabou
+    if (EM_JOGO.indexOf(scr) < 0) return;
+    localStorage.setItem(
+      CHAVE,
+      JSON.stringify({ g: Date.now(), ap: (Temas.ap() || {}).id || null, G: G, E: E, scr: scr, msg: msg, opts: opts, P: P, SEL: Array.from(SEL), V: V, RF: RF, PG: PG, PK: PK }),
+    );
+  } catch (e) {}
+}
+function recuperar() {
+  try {
+    var s = JSON.parse(localStorage.getItem(CHAVE) || 'null');
+    if (!s || !s.G || Date.now() - s.g > 12 * 3600 * 1000 || s.ap !== ((Temas.ap() || {}).id || null)) return false;
+    G = s.G;
+    E = s.E;
+    scr = s.scr;
+    msg = s.msg;
+    opts = s.opts;
+    P = s.P;
+    SEL = new Set(s.SEL);
+    V = ['deck', 'dr', 'di', 'pick', 'run'].indexOf(s.V) >= 0 ? s.V : null;
+    RF = s.RF;
+    PG = s.PG;
+    PK = s.PK;
+    QQ = [];
+    GU = false;
+    G.busy = false;
+    render();
+    return true;
+  } catch (e) {
+    G = null;
+    return false;
+  }
+}
+if (recuperar()) {
+  // partida que estava a meio: continua onde estavas
+} else if (Temas.ap()) menu(); // veio de uma apresentação (?ap=...): vai direto para o menu com as perguntas dela
 else render();

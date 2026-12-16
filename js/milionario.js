@@ -372,8 +372,9 @@
     const b = best();
     app.innerHTML = `${topBar(false)}<div class="start"><h1>Quem quer ser milionário?</h1>
 <p class="lead">Joga pelos pontos, escolhe o caminho no mapa e consulta o manual quando precisares.</p>
-<div class="mnu"><button class="mb blue" data-act="solo">Solo<small>Corrida por pontos</small></button><button class="mb green" data-act="multimenu">Multijogador<small>Até 4 jogadores</small></button><button class="mb orange" data-act="colecoes">Coleções<small>Relíquias, mapa e pontos</small></button><button class="mb purple" data-act="regras">Regras<small>Como o jogo funciona</small></button></div>
+<div id="mq-rj"></div><div class="mnu"><button class="mb blue" data-act="solo">Solo<small>Corrida por pontos</small></button><button class="mb green" data-act="multimenu">Multijogador<small>Até 4 jogadores</small></button><button class="mb orange" data-act="colecoes">Coleções<small>Relíquias, mapa e pontos</small></button><button class="mb purple" data-act="regras">Regras<small>Como o jogo funciona</small></button></div>
 ${b ? `<p class="best">O teu melhor resultado neste dispositivo: <b>${fmt(b)} pontos</b></p>` : ''}</div>`;
+    if (window.mqCartao) window.mqCartao(); // "Voltar à sala" se ainda estou numa sala do multijogador
   }
 
   // Solo: regras, temas e começar.
@@ -581,13 +582,47 @@ ${sec('Multijogador', 'No multijogador (até 4 jogadores, todos contra todos) a 
   }
 
   /* ---------- jogo ---------- */
-  function startGame() {
-    if (G && G.timer) clearTimeout(G.timer);
+  // Perguntas deste jogo (também usada ao retomar uma corrida guardada).
+  function buildPool() {
     const vistas = new Set();
     POOL = shuffle(ELIG.filter((q) => Temas.tem(CFG.sel, q) && (CFG.withU || !q.u)))
       .filter((q) => { const k = qkey(q); if (vistas.has(k)) return false; vistas.add(k); return true; }) // sem perguntas repetidas
       .sort((a, b) => score(a) - score(b));
     PIDX = new Map(POOL.map((q, i) => [q, i]));
+  }
+
+  // ---------- Guardar a corrida (para não perder tudo se a página recarregar) ----------
+  // Grava o jogo G no localStorage a cada passo e retoma-o ao abrir a página. Os Set/Map viram {$set}/{$map}.
+  // Os eventos (tesouro, desconhecido) têm funções que não se guardam: enquanto um está aberto fica o último estado guardado (o mapa).
+  const CHAVE = 'estado_milionario';
+  const apAtual = () => (Temas.ap() || {}).id || null;
+  function guardar() {
+    try {
+      if (!G || G.phase === 'end') return localStorage.removeItem(CHAVE);
+      if (G.phase === 'ev') return;
+      localStorage.setItem(CHAVE, JSON.stringify({ g: Date.now(), ap: apAtual(), cfg: { sel: [...CFG.sel], withU: CFG.withU }, G },
+        (k, v) => (v instanceof Set ? { $set: [...v] } : v instanceof Map ? { $map: [...v] } : k === 'timer' ? undefined : v)));
+    } catch (e) {}
+  }
+  function recuperar() {
+    try {
+      const s = JSON.parse(localStorage.getItem(CHAVE) || 'null', (k, v) => (v && v.$set ? new Set(v.$set) : v && v.$map ? new Map(v.$map) : v));
+      if (!s || !s.G || Date.now() - s.g > 12 * 3600 * 1000 || s.ap !== apAtual()) return false;
+      CFG = { sel: new Set(s.cfg.sel), withU: s.cfg.withU };
+      buildPool();
+      G = s.G;
+      view();
+      if (G.phase === 'lock') G.timer = setTimeout(reveal, 600); // estava a revelar a resposta
+      return true;
+    } catch (e) {
+      G = null;
+      return false;
+    }
+  }
+
+  function startGame() {
+    if (G && G.timer) clearTimeout(G.timer);
+    buildPool();
     G = { piso: 0, pisos: Math.max(1, Math.round(POOL.length / QPISO)), map: buildMap(), path: new Set(), row: -1, lane: 0, lvl: 0, lives: 3, max: 3, up: new Set(), themeNext: null, fTheme: null, ev: null, shopMsg: '', coins: 0, total: 0, relics: [], ch: { f: 0, a: 0, t: 0 }, seen: new Set(), streak: 0, shield: 0, f: null, round: 0, left: 0, sw: 0, base: 100, pts: 0, kind: 'normal', q: null, sel: null, gone: new Set(), info: null, hist: [], notes: [], flash: '', phase: 'map', modal: null, end: null };
     view();
     scrollTo(0, 0);
@@ -790,6 +825,7 @@ ${sec('Multijogador', 'No multijogador (até 4 jogadores, todos contra todos) a 
 
   const mx = (n) => String(+n.toFixed(2));
   function view() {
+    guardar();
     const g = G, ph = g.phase, f = g.f, q = g.q, live = ph === 'ask' || ph === 'confirm', inQ = !!q && ['ask', 'confirm', 'lock', 'reveal'].includes(ph);
     const hearts = '❤️'.repeat(Math.max(0, g.lives)) + '🖤'.repeat(Math.max(0, g.max - g.lives));
     const title = f ? esc(f.name) : ph === 'map' ? 'A corrida' : esc(g.place || 'A corrida');
@@ -835,6 +871,7 @@ ${sec('Multijogador', 'No multijogador (até 4 jogadores, todos contra todos) a 
     const newBest = g.total > best();
     if (newBest) store.set('qqsm_pts', String(g.total));
     g.phase = 'end'; g.end = { kind, newBest }; g.modal = null;
+    guardar(); // a corrida acabou: apaga o que estava guardado
     (kind === 'win' ? SFX.win : kind === 'lose' || kind === 'dead' ? () => {} : SFX.ok)();
     renderEnd(); scrollTo(0, 0);
   }
@@ -935,6 +972,7 @@ ${sec('Multijogador', 'No multijogador (até 4 jogadores, todos contra todos) a 
   window.MILIONARIO = { ELIG, PRIZE, score, keepOrder, shuffle, esc, cap, money, rnd, app, SFX, store, cfg: () => CFG, renderStart: renderMenu };
 
   if (!QS.length) app.innerHTML = '<p style="padding:2rem">Não foi possível carregar as perguntas. Verifica a ligação e o código de acesso e tenta outra vez.</p>';
+  else if (recuperar()) { /* corrida que estava a meio: continua onde estavas */ }
   else if (Temas.ap()) renderSolo(); // veio de uma apresentação: vai direto para o Solo
   else renderMenu();
 })();

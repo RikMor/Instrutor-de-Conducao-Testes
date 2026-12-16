@@ -190,7 +190,7 @@ window.mqOpen = function () {
   const c = M.cfg();
   const n = ELIG.filter((q) => Temas.tem(c.sel, q) && (c.withU || !q.u)).length;
   app.innerHTML = `<div class="top"><button class="tb" data-mp="voltar">← Voltar</button><span class="sp"></span></div>
-<div class="start"><h1>Multijogador</h1>
+<div class="start"><h1>Multijogador</h1><div id="mq-rj"></div>
 <p class="lead">Até 4 jogadores, todos contra todos. A mesma pergunta para todos, ao mesmo tempo.</p>
 <ul class="rules"><li>São 15 perguntas, cada vez mais difíceis. Cada pergunta vale o prémio do seu degrau, de ${money(valorDaRonda(0))} a ${money(valorDaRonda(N_RONDAS - 1))}.</li><li>Quem acerta ganha o valor da pergunta e até 50% de bónus pela rapidez. Errar ou não responder não custa nada.</li><li>Ganha quem tiver mais dinheiro no fim. Em caso de empate, ganha quem acertou mais e respondeu mais depressa.</li></ul>
 <div class="mp-box"><b>O teu nome</b><input class="mp-in" id="mq-nome" maxlength="16" autocomplete="off" value="${esc(M.store.get('mq_nome') || '')}"></div>
@@ -202,6 +202,7 @@ window.mqOpen = function () {
 <label class="mp-linha">Código <input class="mp-in mp-cod" id="mq-codigo" maxlength="4" autocomplete="off" placeholder="ABCD"></label>
 <p><button class="bigbtn alt" data-mp="entrar">Entrar</button></p></div>
 <p class="mp-erro" id="mq-erro" role="alert"></p></div>`;
+  cartaoRetomar();
 };
 
 const erro = (m) => {
@@ -306,6 +307,12 @@ async function entrarNaSala(anfitriao) {
   } catch (e) {
     return erro('Não foi possível entrar na sala (' + (e.code || e.message) + ').');
   }
+  M.store.set(SALA_GUARDADA, code); // para poder voltar à sala se sair sem querer
+  ouvirSala();
+}
+
+// Passa a ouvir a sala e os jogadores em tempo real (ao entrar e ao voltar a uma sala).
+function ouvirSala() {
   ativo = true;
   desfazer = [
     onSnapshot(refSala(), (d) => {
@@ -328,6 +335,52 @@ async function entrarNaSala(anfitriao) {
   app.innerHTML = '<p style="padding:2rem">A entrar na sala…</p>';
 }
 
+/* ---------- Voltar a uma sala (se a página recarregou ou saí sem querer) ---------- */
+
+const SALA_GUARDADA = 'mq_sala';
+const esquecerSala = () => M.store.set(SALA_GUARDADA, '');
+
+// Verifica se a sala guardada ainda existe e se ainda sou jogador dela.
+async function salaParaRetomar() {
+  const c = M.store.get(SALA_GUARDADA);
+  if (!c) return null;
+  if (!(await iniciarSessao())) return null;
+  try {
+    const s = await getDoc(doc(db, 'rooms', c));
+    if (!s.exists() || s.data().game !== 'milionario') return esquecerSala();
+    const j = await getDoc(doc(db, 'rooms', c, 'players', uid));
+    if (!j.exists()) return esquecerSala();
+    return { c, sala: s.data(), eu: j.data() };
+  } catch (e) {
+    return null; // sem ligação ou sem permissão: não mostra nada
+  }
+}
+
+// Cartão "Voltar à sala" (no menu do jogo e no ecrã do multijogador): só aparece se ainda estou numa sala.
+async function cartaoRetomar() {
+  const el = $('#mq-rj');
+  if (!el) return;
+  const r = await salaParaRetomar();
+  if (!r || !document.body.contains(el)) return;
+  const quando = r.sala.state === 'lobby' ? 'ainda está na sala de espera' : r.sala.state === 'play' ? 'tem um jogo em curso' : 'já tem resultados';
+  el.innerHTML = `<div class="mp-box"><b>↩ A tua sala ${esc(r.c)}</b><br><small>${quando} — continuas onde ficaste.</small><p><button class="bigbtn" data-mp="retomar">Voltar à sala</button></p></div>`;
+  registarEventos();
+}
+window.mqCartao = cartaoRetomar;
+
+async function retomar() {
+  const r = await salaParaRetomar();
+  if (!r) return erro('Essa sala já não existe.');
+  code = r.c;
+  nome = r.eu.name || M.store.get('mq_nome') || '';
+  souAnfitriao = r.sala.host === uid;
+  rondaVista = revelacaoVista = anfitriaoRonda = revelada = -2;
+  finalVisto = false;
+  minha = null;
+  bloqueado = false;
+  ouvirSala(); // não volta a criar o meu jogador: o dinheiro e as respostas ficam como estavam
+}
+
 /* ---------- Sair ou apagar a sala ---------- */
 
 // Deixa de ouvir o Firestore e pára os temporizadores.
@@ -342,6 +395,7 @@ function limparTudo() {
 
 // Sair da sala e voltar ao ecrã inicial do jogo.
 async function sair() {
+  esquecerSala();
   limparTudo();
   if (!souAnfitriao && code && uid) {
     try {
@@ -356,6 +410,7 @@ async function sair() {
 // O anfitrião apaga a sala e todos os jogadores (pede confirmação).
 async function apagar() {
   if (!confirm('Apagar a sala para todos os jogadores?')) return;
+  esquecerSala();
   const ids = jogadores.map((p) => p.id);
   limparTudo();
   try {
@@ -368,6 +423,7 @@ async function apagar() {
 }
 
 function salaApagada() {
+  esquecerSala();
   limparTudo();
   app.innerHTML = `<div class="start"><h1>Sala terminada</h1><p class="lead">O anfitrião apagou a sala.</p><p><button class="bigbtn" data-mp="sair">Voltar ao início</button></p></div>`;
 }
@@ -626,6 +682,7 @@ const ACOES = {
   seguinte: avancar,
   apagar,
   sair,
+  retomar,
 };
 
 let eventosRegistados = false;
@@ -648,3 +705,6 @@ function registarEventos() {
     if (x >= 0) responder(x);
   });
 }
+
+// O menu pode já estar desenhado quando este módulo acaba de carregar: mostra já o cartão "Voltar à sala".
+cartaoRetomar();

@@ -33,6 +33,19 @@ const guardar = () => {
     else localStorage.removeItem(CHAVE);
   } catch (e) {}
 };
+// Resultado do exame já acabado: fica guardado para o veres de novo se a página recarregar.
+const CHAVE_FIM = 'estado_exame_fim';
+const recuperarFim = () => {
+  try {
+    const g = JSON.parse(localStorage.getItem(CHAVE_FIM) || 'null');
+    if (!g || Date.now() - g.g > 12 * 3600 * 1000) return null;
+    const qs = g.ids.map((id) => Q.find((q) => q.id === id));
+    if (qs.some((q) => !q)) return null;
+    return { qs, ans: Array.from(g.ans, (a) => (a == null ? undefined : a)), i: 0, t0: g.t0, gasto: g.gasto, auto: g.auto };
+  } catch (e) {
+    return null;
+  }
+};
 const recuperar = () => {
   try {
     const g = JSON.parse(localStorage.getItem(CHAVE) || 'null');
@@ -114,7 +127,7 @@ function terminar(auto) {
   const sem = S.qs.filter((q, i) => S.ans[i] == null).length;
   if (!auto && sem && !confirm(`Tens ${sem} pergunta(s) por responder (contam como erradas). Terminar mesmo assim?`)) return;
   clearInterval(tm);
-  const gasto = Math.min(Date.now() - S.t0, LIMITE_MS),
+  const gasto = S.gasto != null ? S.gasto : Math.min(Date.now() - S.t0, LIMITE_MS),
     certas = S.qs.filter((q, i) => S.ans[i] === q.a).length,
     erros = S.qs.length - certas,
     limite = Math.min(MAX_ERROS, Math.floor(S.qs.length * 0.2)),
@@ -135,7 +148,13 @@ function terminar(auto) {
       )
       .join('') || '<p>Sem erros. Muito bem!</p>'
   }</div>`;
-  $('#outro').onclick = () => (S = null, inicio(), scrollTo(0, 0));
+  if (auto !== 'r') {
+    try { localStorage.setItem(CHAVE_FIM, JSON.stringify({ g: Date.now(), ids: S.qs.map((q) => q.id), ans: S.ans, t0: S.t0, gasto, auto: auto === true })); } catch (e) {}
+  }
+  $('#outro').onclick = () => {
+    try { localStorage.removeItem(CHAVE_FIM); } catch (e) {}
+    S = null; inicio(); scrollTo(0, 0);
+  };
   S = null;
   guardar(); // o exame acabou: apaga o que estava guardado
   scrollTo(0, 0);
@@ -143,4 +162,12 @@ function terminar(auto) {
 
 S = recuperar();
 if (S) correr(); // exame que estava a meio: continua onde estavas
-else inicio();
+else {
+  // Exame acabado: ao recarregar a página (não ao entrar de novo pelo menu) volta a mostrar o resultado.
+  const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  const fim = nav.type === 'reload' || nav.type === 'back_forward' ? recuperarFim() : null;
+  if (fim) {
+    S = fim;
+    terminar(fim.auto ? true : 'r');
+  } else inicio();
+}

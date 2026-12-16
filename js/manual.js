@@ -18,6 +18,27 @@
 
   IDX.forEach(function (m) { m.n.forEach(function (n, i) { ONDE[n.id] = { m: m, i: i }; }); });
 
+  // ---------- Guardar onde ficaste (nota e posição de leitura) ----------
+  // Ao recarregar a página volta à mesma nota e ao mesmo ponto do texto; ao entrar pelo menu aparece "Continuar".
+  // Não se guarda dentro da janela dos testes (embed).
+  var CHAVE = 'estado_manual', EMBED = /[?&]embed=1/.test(location.search), YSALVO = null, ultimo = null, tScroll = 0;
+  try { ultimo = JSON.parse(localStorage.getItem(CHAVE) || 'null'); } catch (e) {}
+  if (!EMBED) {
+    window.addEventListener('scroll', function () {
+      clearTimeout(tScroll);
+      tScroll = setTimeout(function () {
+        if (!ATUAL || !ONDE[ATUAL]) return;
+        try { localStorage.setItem(CHAVE, JSON.stringify({ g: Date.now(), id: ATUAL, y: Math.round(window.scrollY) })); } catch (e) {}
+      }, 250);
+    }, { passive: true });
+    var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+    if (ultimo && ONDE[ultimo.id] && Date.now() - ultimo.g < 12 * 3600 * 1000 && (nav.type === 'reload' || nav.type === 'back_forward')) {
+      var h0 = location.hash.replace(/^#\/?/, '').split('?')[0];
+      if (!h0) history.replaceState(null, '', location.pathname + location.search + '#/' + ultimo.id); // recarregou sem nota no endereço: volta à última
+      if (!h0 || h0 === ultimo.id) YSALVO = ultimo.y;
+    }
+  }
+
   // ---------- Endereço: #/<nota>?h=<frase>&h=<frase>  ou  #/achar?p=<pergunta>&r=<resposta>&e=<explicação> ----------
   // h = frase(s) a destacar na nota. "achar" procura sozinho a nota e a frase que respondem à pergunta.
   function lerHash() {
@@ -73,6 +94,10 @@
       if (m.g !== g0) { g0 = m.g; h += '</div><h3>' + esc(g0) + '</h3><div class="cartoes">'; }
       h += '<a class="cartao" href="#/' + m.id + '"><b>' + esc(m.t) + '</b><span>' + esc(m.d) + '</span><small>' + m.n.length + ' capítulos</small></a>';
     });
+    if (!EMBED && ultimo && ONDE[ultimo.id] && Date.now() - ultimo.g < 30 * 24 * 3600 * 1000) {
+      var o = ONDE[ultimo.id];
+      h = h.replace('<h2>Manual de estudo</h2>', '<h2>Manual de estudo</h2><p><a class="cartao" href="#/' + ultimo.id + '"><b>Continuar onde ficaste</b><span>' + esc(o.m.n[o.i].t) + ' · ' + esc(o.m.t) + '</span></a></p>');
+    }
     main.innerHTML = h + '</div>';
   }
 
@@ -101,6 +126,8 @@
       var b = main.querySelector('.pn');
       if (b) Array.prototype.forEach.call(b.children, function (a) { if (!a.href) a.remove(); });
       if (HL) destacar();
+      else if (YSALVO != null) window.scrollTo(0, YSALVO); // recarregou: volta ao ponto onde ias
+      YSALVO = null;
     });
   }
 

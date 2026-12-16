@@ -47,13 +47,32 @@ try {
 const CHAVE = 'estado_teste';
 const guardar = () => {
   try {
-    if (S && S.live)
+    if (S && S.live) {
+      localStorage.removeItem(CHAVE_FIM); // começou outro teste: o resultado antigo já não interessa
       localStorage.setItem(
         CHAVE,
         JSON.stringify({ g: Date.now(), ids: S.qs.map((q) => q.id), ans: Array.from(S.ans, (a) => (a == null ? null : a)), i: S.i, t0: S.t0, lim: S.lim, imm: S.imm, sel: S.sel ? [...S.sel] : null }),
       );
-    else localStorage.removeItem(CHAVE);
+    } else localStorage.removeItem(CHAVE);
   } catch (e) {}
+};
+// Resultado de um teste acabado (modo Sozinho): fica guardado para o veres de novo se a página recarregar.
+const CHAVE_FIM = 'estado_teste_fim';
+const guardarFim = (auto) => {
+  try {
+    localStorage.setItem(CHAVE_FIM, JSON.stringify({ g: Date.now(), ids: S.qs.map((q) => q.id), ans: Array.from(S.ans, (a) => (a == null ? null : a)), t0: S.t0, lim: S.lim, imm: S.imm, sel: S.sel ? [...S.sel] : null, usado: S.usado, auto }));
+  } catch (e) {}
+};
+const recuperarFim = () => {
+  try {
+    const g = JSON.parse(localStorage.getItem(CHAVE_FIM) || 'null');
+    if (!g || Date.now() - g.g > 12 * 3600 * 1000) return null;
+    const qs = g.ids.map((id) => Q.find((q) => q.id === id));
+    if (!qs.length || qs.some((q) => !q)) return null;
+    return { live: 0, qs, ans: g.ans, i: 0, t0: g.t0, lim: g.lim, imm: g.imm, sel: g.sel ? new Set(g.sel) : null, usado: g.usado, auto: g.auto };
+  } catch (e) {
+    return null;
+  }
 };
 const recuperar = () => {
   try {
@@ -360,12 +379,14 @@ function finish(auto) {
   clearInterval(tm);
   S.live = 0;
   guardar(); // o teste acabou: apaga o que estava guardado
+  if (S.usado == null) S.usado = Date.now() - S.t0;
+  if (auto !== 'r' && !window.mpActive) guardarFim(auto === true);
   const wr = S.qs.filter((q, i) => !an(q) && S.ans[i] !== q.a),
-    used = Date.now() - S.t0,
+    used = S.usado,
     ok = S.qs.filter((q, i) => S.ans[i] === q.a).length,
     nul = S.qs.filter(an).length,
     n = S.qs.length - nul;
-  main.innerHTML = `<h1 class="t">Resultado</h1>${auto ? '<p><b>O tempo terminou.</b></p>' : ''}<div class="res">${ok}/${n} <small>(${Math.round((ok / Math.max(n, 1)) * 100)}%)</small></div><p>Certas: ${ok} · Erradas: ${n - ok - un} · Por responder: ${un}${nul ? ' · Anuladas: ' + nul : ''} · Tempo: ${fmt(Math.min(used, S.lim || used))}</p>
+  main.innerHTML = `<h1 class="t">Resultado</h1>${auto === true ? '<p><b>O tempo terminou.</b></p>' : ''}<div class="res">${ok}/${n} <small>(${Math.round((ok / Math.max(n, 1)) * 100)}%)</small></div><p>Certas: ${ok} · Erradas: ${n - ok - un} · Por responder: ${un}${nul ? ' · Anuladas: ' + nul : ''} · Tempo: ${fmt(Math.min(used, S.lim || used))}</p>
 <p>${wr.length ? `<button class="btn p" id="rt">Refazer as erradas (${wr.length})</button>` : '<a class="btn p" href="#/solo">Novo teste</a>'}</p><div id="rv"></div>`;
   // No fim o resumo vem sempre pela ordem original dos testes (teste e, dentro dele, nº da pergunta),
   // mesmo que o teste tenha corrido com as perguntas baralhadas.
@@ -424,4 +445,13 @@ if (!window.mpActive && !S) {
     history.replaceState(null, '', location.pathname + location.search + '#/quiz/run');
   }
 }
+const verResultado = location.hash === '#/quiz/run' && !S; // a página recarregou no ecrã do resultado
 route();
+if (verResultado && !window.mpActive) {
+  const f = recuperarFim();
+  if (f) {
+    S = f;
+    finish(f.auto ? true : 'r');
+    history.replaceState(null, '', location.pathname + location.search + '#/quiz/run');
+  }
+}

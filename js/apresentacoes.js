@@ -207,7 +207,11 @@
     if (SEM_ESTADO) return;
     try {
       if (!ap) return localStorage.removeItem(CHAVE);
-      var s = { g: Date.now(), apId: ap.id, i: i, pratica: main.classList.contains('modo-pratica') };
+      var s = { g: Date.now(), apId: ap.id, i: i, pratica: main.classList.contains('modo-pratica'), flash: main.classList.contains('modo-flash'), dec: Date.now() - inicio };
+      if (fcApId === ap.id && baralho.length && todas.length) {
+        var ix = function (l) { return l.map(function (c) { return todas.indexOf(c); }); };
+        s.fc = { filtro: filtro, baralho: ix(baralho), pos: pos, virada: virada, certas: certas, falhadas: ix(falhadas) };
+      }
       if (pr.apId === ap.id && pr.lista.length) {
         var ids = function (l) { return l.map(function (x) { return x.q.id; }); };
         s.pr = { lista: pr.lista.map(function (x) { return [x.q.id, x.ord]; }), i: pr.i, sel: pr.sel, resp: pr.resp, certas: pr.certas,
@@ -222,9 +226,19 @@
     if (SEM_ESTADO || !s || Date.now() - s.g > 12 * 3600 * 1000 || !LISTA.some(function (a) { return a.id === s.apId; })) return false;
     var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
     var recarga = nav.type === 'reload' || nav.type === 'back_forward';
-    var aMeio = s.pratica && s.pr && s.pr.i < s.pr.lista.length; // teste das perguntas por acabar
+    var aMeio = (s.pratica && s.pr && s.pr.i < s.pr.lista.length) || (s.flash && s.fc && s.fc.pos < s.fc.baralho.length); // teste das perguntas ou flashcards por acabar
     if (!recarga && !aMeio) return false; // ao entrar de novo pelo menu só se retoma um teste a meio
     abrir(s.apId, s.i || 0);
+    if (s.dec > 0) inicio = Date.now() - s.dec; // o cronómetro continua de onde estava
+    if (s.flash && s.fc && ap.flash) {
+      carregarFlash(prefixo(ap)).then(function () {
+        todas = window.FLASHCARDS[ap.id];
+        var de = function (l) { return l.map(function (k) { return todas[k]; }).filter(Boolean); };
+        filtro = s.fc.filtro; baralho = de(s.fc.baralho); pos = s.fc.pos; virada = s.fc.virada; certas = s.fc.certas; falhadas = de(s.fc.falhadas);
+        fcApId = ap.id;
+        if (baralho.length) flash(true);
+      }, function () {});
+    }
     if (s.pratica && s.pr) {
       var todas = daAp(s.apId), porId = {};
       todas.forEach(function (x) { porId[x.q.id] = x; });
@@ -359,6 +373,7 @@
   // Cada carta é [pergunta, resposta, dificuldade]; a dificuldade é 0 (fácil), 1 (média), 2 (difícil) ou null.
   var NIVEIS = ['Fácil', 'Média', 'Difícil'];
   var todas = [], baralho = [], pos = 0, virada = false, certas = 0, falhadas = [], filtro = -1; // filtro -1 = todas
+  var fcApId = null; // apresentação a que pertence o baralho atual (ao voltar aos flashcards da mesma, continuas onde estavas)
 
   var carregarFlash = function (pref) {
     if (window.FLASHCARDS && window.FLASHCARDS[ap.id]) return Promise.resolve();
@@ -391,17 +406,22 @@
     $('#flashbt').textContent = ligar ? 'Ver slides' : 'Flashcards';
     var f = $('#flash');
     f.hidden = !ligar;
+    guardar();
     if (!ligar) return;
     f.innerHTML = '<p class="fc-msg">A carregar…</p>';
     carregarFlash(prefixo(ap)).then(function () {
       todas = window.FLASHCARDS[ap.id];
-      filtro = -1;
-      recomecar(todas, false);
+      if (fcApId !== ap.id) {
+        fcApId = ap.id;
+        filtro = -1;
+        recomecar(todas, false);
+      }
       mostrarFlash();
     }, function () { f.innerHTML = '<p class="fc-msg">Não foi possível carregar os flashcards.</p>'; });
   }
 
   function mostrarFlash() {
+    guardar();
     var f = $('#flash'), comNivel = todas[0][2] !== null, html = '<div class="fc-topo">';
     if (comNivel) {
       html += '<div class="ap-chips">' + [-1, 0, 1, 2].map(function (n) {

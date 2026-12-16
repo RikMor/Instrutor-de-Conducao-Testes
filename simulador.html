@@ -62,7 +62,8 @@ imt:[{id:21,txt:"Registar Marta Dias no sistema do IMT",prazo:ad(h0,1),a:3,t:"re
 mov:[{a:1,d:"Inscrição e contrato",v:180},{a:2,d:"Inscrição e contrato",v:180},{a:3,d:"Inscrição e contrato",v:180},{a:1,d:"Aulas práticas (30 h)",v:840},{a:1,d:"Pagamento R-001",v:-600}],rec:["R-001 · Ana Ribeiro · 600,00 €"],log:[],
 cartas:[{nome:"Joana Pires",cat:"B",idade:30,em:ad(h0,-5400),val:ad(h0,-400)},{nome:"Hugo Neves",cat:"C",idade:30,em:ad(h0,-2800),val:ad(h0,-1000)}]};S.alunos.forEach(c=>recalc(c));return S};
 let U={role:"adm",view:"painel",sel:null,q:"",f:"",ins:10};
-const save=()=>{try{localStorage.setItem("simesc8",JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem("simesc8",JSON.stringify(S));localStorage.setItem("simesc8_ui",JSON.stringify(U))}catch(e){}};
+try{Object.assign(U,JSON.parse(localStorage.getItem("simesc8_ui"))||{})}catch(e){} // ecrã, perfil e aluno em que estavas
 const $=s=>document.querySelector(s),val=s=>$(s).value,al=i=>S.alunos.find(x=>x.id==i),ins=i=>S.ins.find(x=>x.id==i),vei=i=>S.vei.find(x=>x.id==i),esc_=i=>S.esc.find(x=>x.id==i);
 const esc=t=>String(t).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const eur=x=>x.toFixed(2).replace(".",",")+" €",saldo=i=>S.mov.filter(m=>m.a==i).reduce((s,m)=>s+m.v,0);
@@ -367,7 +368,7 @@ function render(){$("#top").innerHTML=`<div class="bar1"><div class="seg" role="
 document.addEventListener("click",e=>{const b=e.target.closest("[data-do],[data-bt]");if(!b)return;
  if(b.dataset.bt!==undefined){if(BT[+b.dataset.bt][1]()===false)return;$("#d").close()}else{const[n,...r]=b.dataset.do.split(":");A[n](r.join(":"))}render()});
 document.addEventListener("change",e=>{const k=e.target.dataset.ch;if(!k)return;if(k=="thm"){$("#thl").innerHTML=thList(e.target.value);return}if(k=="ins")U.ins=+e.target.value;else U[k]=e.target.value;render();if(k=="q"){const q=$("#q");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}});
-try{S=JSON.parse(localStorage.getItem("simesc7"))}catch(e){}S=S||seed();
+try{S=JSON.parse(localStorage.getItem("simesc8"))}catch(e){}S=S||seed(); // (antes lia "simesc7" e os dados guardados nunca voltavam)
 render();
 </script>
 <script src="js/simulador-ajuda.js"></script>
