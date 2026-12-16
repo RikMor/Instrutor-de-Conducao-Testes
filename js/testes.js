@@ -42,6 +42,31 @@ try {
   localStorage.removeItem('qp');
 } catch (e) {}
 
+// O teste em curso (modo Sozinho) fica guardado no browser, para não se perder se a página recarregar
+// (por exemplo ao minimizar o browser e voltar). Guarda-se a cada resposta e apaga-se quando o teste acaba.
+const CHAVE = 'estado_teste';
+const guardar = () => {
+  try {
+    if (S && S.live)
+      localStorage.setItem(
+        CHAVE,
+        JSON.stringify({ g: Date.now(), ids: S.qs.map((q) => q.id), ans: Array.from(S.ans, (a) => (a == null ? null : a)), i: S.i, t0: S.t0, lim: S.lim, imm: S.imm, sel: S.sel ? [...S.sel] : null }),
+      );
+    else localStorage.removeItem(CHAVE);
+  } catch (e) {}
+};
+const recuperar = () => {
+  try {
+    const g = JSON.parse(localStorage.getItem(CHAVE) || 'null');
+    if (!g || Date.now() - g.g > 12 * 3600 * 1000) return null;
+    const qs = g.ids.map((id) => Q.find((q) => q.id === id));
+    if (!qs.length || qs.some((q) => !q)) return null;
+    return { live: 1, qs, ans: g.ans, i: Math.min(g.i, qs.length - 1), t0: g.t0, lim: g.lim, imm: g.imm, sel: g.sel ? new Set(g.sel) : null };
+  } catch (e) {
+    return null;
+  }
+};
+
 // unc(i)  nº de perguntas "em dúvida" (sem correção oficial) no teste i
 // ofi(i)  etiqueta HTML que mostra se o teste tem correção oficial
 const unc = (i) => Q.filter((q) => q.t.includes(i) && q.u).length,
@@ -276,6 +301,7 @@ function tick() {
 
 // Desenha a pergunta atual, a grelha de navegação (1, 2, 3...) e os botões Anterior / Seguinte.
 function runView() {
+  guardar();
   const q = S.qs[S.i],
     a = S.ans[S.i],
     lock = S.imm && a != null;
@@ -333,6 +359,7 @@ function finish(auto) {
     return;
   clearInterval(tm);
   S.live = 0;
+  guardar(); // o teste acabou: apaga o que estava guardado
   const wr = S.qs.filter((q, i) => !an(q) && S.ans[i] !== q.a),
     used = Date.now() - S.t0,
     ok = S.qs.filter((q, i) => S.ans[i] === q.a).length,
@@ -388,5 +415,13 @@ function finish(auto) {
       scrollTo(0, 0);
     };
   scrollTo(0, 0);
+}
+// Teste que estava a meio (a página recarregou): volta ao ecrã do teste.
+if (!window.mpActive && !S) {
+  const g = recuperar();
+  if (g) {
+    S = g;
+    history.replaceState(null, '', location.pathname + location.search + '#/quiz/run');
+  }
 }
 route();

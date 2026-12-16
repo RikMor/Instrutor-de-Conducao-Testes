@@ -81,6 +81,7 @@
   // Passo 1: cartões das disciplinas. Passo 2: as apresentações da disciplina escolhida.
   function lista() {
     ap = null;
+    guardar(); // saiu da apresentação: apaga o que estava guardado
     fecharSlide();
     main.className = '';
     var slides = LISTA.reduce(function (t, a) { return t + a.total; }, 0);
@@ -185,7 +186,7 @@
     $('#pratbt').textContent = ligar ? '← Voltar à apresentação' : 'Perguntas dos testes (' + daAp(ap.id).length + ')';
     var p = $('#pratica');
     p.hidden = !ligar;
-    if (!ligar) return fecharSlide(); // o teste fica guardado: ao voltar às perguntas continuas onde estavas
+    if (!ligar) { guardar(); return fecharSlide(); } // o teste fica guardado: ao voltar às perguntas continuas onde estavas
     pr.slide = i + 1; // o diapositivo em que estava
     if (pr.apId === ap.id) mostrarPr(); // mesma apresentação: continua o teste
     else {
@@ -194,7 +195,48 @@
       pr.so = 0;
       recomecarPr(pr.todas, false);
     }
+    guardar();
     p.scrollIntoView({ block: 'start' });
+  }
+
+  // ---------- Guardar o sítio onde estavas (para não perder o teste se a página recarregar) ----------
+  // Fica no localStorage: apresentação aberta, diapositivo e, se estavas nas perguntas, o teste todo
+  // (perguntas, ordem das opções, resposta marcada/confirmada, certas e erradas). Não se guarda no ecrã do público nem na janela embebida.
+  var CHAVE = 'estado_apresentacao', SEM_ESTADO = publico || /[?&]embed=1/.test(location.search);
+  function guardar() {
+    if (SEM_ESTADO) return;
+    try {
+      if (!ap) return localStorage.removeItem(CHAVE);
+      var s = { g: Date.now(), apId: ap.id, i: i, pratica: main.classList.contains('modo-pratica') };
+      if (pr.apId === ap.id && pr.lista.length) {
+        var ids = function (l) { return l.map(function (x) { return x.q.id; }); };
+        s.pr = { lista: pr.lista.map(function (x) { return [x.q.id, x.ord]; }), i: pr.i, sel: pr.sel, resp: pr.resp, certas: pr.certas,
+          erradas: ids(pr.erradas), so: pr.so };
+      }
+      localStorage.setItem(CHAVE, JSON.stringify(s));
+    } catch (e) {}
+  }
+  function restaurar() {
+    var s;
+    try { s = JSON.parse(localStorage.getItem(CHAVE) || 'null'); } catch (e) {}
+    if (SEM_ESTADO || !s || Date.now() - s.g > 12 * 3600 * 1000 || !LISTA.some(function (a) { return a.id === s.apId; })) return false;
+    var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+    var recarga = nav.type === 'reload' || nav.type === 'back_forward';
+    var aMeio = s.pratica && s.pr && s.pr.i < s.pr.lista.length; // teste das perguntas por acabar
+    if (!recarga && !aMeio) return false; // ao entrar de novo pelo menu só se retoma um teste a meio
+    abrir(s.apId, s.i || 0);
+    if (s.pratica && s.pr) {
+      var todas = daAp(s.apId), porId = {};
+      todas.forEach(function (x) { porId[x.q.id] = x; });
+      var lista = s.pr.lista.map(function (x) { var it = porId[x[0]]; if (it) it.ord = x[1]; return it; });
+      if (lista.indexOf(undefined) < 0) {
+        pr.apId = s.apId; pr.todas = todas; pr.lista = lista; pr.i = s.pr.i; pr.sel = s.pr.sel; pr.resp = s.pr.resp;
+        pr.certas = s.pr.certas; pr.so = s.pr.so || 0;
+        pr.erradas = s.pr.erradas.map(function (id) { return porId[id]; }).filter(Boolean);
+        pratica(true);
+      }
+    }
+    return true;
   }
 
   // Ordem das opções de uma pergunta (it.ord[posição] = índice original). Baralha-se de cada vez que o teste recomeça.
@@ -215,6 +257,7 @@
   var doFiltro = function () { return pr.so ? pr.todas.filter(function (x) { return x.n === pr.so; }) : pr.todas; };
 
   function mostrarPr() {
+    guardar();
     var el = $('#pratica'), T = window.TESTS || [];
     var nSlide = pr.slide ? pr.todas.filter(function (x) { return x.n === pr.slide; }).length : 0;
     var chip = function (v, txt) { return '<button type="button" class="chip" data-so="' + v + '" aria-pressed="' + (pr.so === v) + '">' + txt + '</button>'; };
@@ -456,6 +499,7 @@
   function ir(n, deFora) {
     if (!ap) return;
     i = Math.max(0, Math.min(ap.total - 1, n));
+    guardar();
     var atual = i;
     if (!deFora) canal.postMessage({ id: ap.id, n: i });
     dados(i).then(function (d) {
@@ -512,5 +556,7 @@
   }, 1000);
 
   var q = new URLSearchParams(location.search);
-  if (q.get('ap')) abrir(q.get('ap'), Number(q.get('n')) || 0); else lista();
+  if (q.get('ap')) abrir(q.get('ap'), Number(q.get('n')) || 0);
+  else if (!restaurar()) lista();
+  window.addEventListener('pagehide', guardar);
 })();

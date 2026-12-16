@@ -24,6 +24,27 @@ const man = (q) => (window.VerManual ? window.VerManual.btn(q) : '');
 let S = null, // exame em curso: { qs, ans, i, t0 }
   tm = null;
 
+// O exame em curso fica guardado no browser (localStorage), para não se perder se a página recarregar
+// (por exemplo ao minimizar o browser e voltar). Guarda os ids das perguntas, as respostas, a atual e a hora de início.
+const CHAVE = 'estado_exame';
+const guardar = () => {
+  try {
+    if (S) localStorage.setItem(CHAVE, JSON.stringify({ ids: S.qs.map((q) => q.id), ans: S.ans, i: S.i, t0: S.t0 }));
+    else localStorage.removeItem(CHAVE);
+  } catch (e) {}
+};
+const recuperar = () => {
+  try {
+    const g = JSON.parse(localStorage.getItem(CHAVE) || 'null');
+    if (!g || Date.now() - g.t0 > LIMITE_MS) return null; // já passou o tempo do exame
+    const qs = g.ids.map((id) => Q.find((q) => q.id === id));
+    if (qs.some((q) => !q)) return null;
+    return { qs, ans: Array.from(g.ans, (a) => (a == null ? undefined : a)), i: Math.min(g.i, qs.length - 1), t0: g.t0 };
+  } catch (e) {
+    return null;
+  }
+};
+
 // Perguntas que podem sair no exame (cada pergunta conta uma vez, mesmo que esteja em vários testes).
 const banco = () => Q.filter((q) => q.a >= 0 && !q.u);
 
@@ -56,6 +77,7 @@ function comecar() {
 }
 
 function correr() {
+  guardar();
   const q = S.qs[S.i],
     a = S.ans[S.i],
     ult = S.i === S.qs.length - 1;
@@ -115,7 +137,10 @@ function terminar(auto) {
   }</div>`;
   $('#outro').onclick = () => (S = null, inicio(), scrollTo(0, 0));
   S = null;
+  guardar(); // o exame acabou: apaga o que estava guardado
   scrollTo(0, 0);
 }
 
-inicio();
+S = recuperar();
+if (S) correr(); // exame que estava a meio: continua onde estavas
+else inicio();
