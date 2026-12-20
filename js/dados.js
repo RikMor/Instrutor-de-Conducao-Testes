@@ -6,6 +6,9 @@
        conteudo/quiz           { TESTS, QS }        perguntas e lista de testes
        conteudo/manual-index   MANUAL_INDEX         módulos, secções e títulos do manual
        conteudo/m-<módulo>     [{ id, h }, ...]     texto das notas de cada módulo
+   conteudo/fc-<id>        [[pergunta, resposta, dificuldade], ...]   flashcards de uma apresentação (ex.: fc-psi-05)
+   conteudo/audios-index   { lista }            os podcasts (título, disciplina, tamanho, nº de pedaços)
+   conteudo/audio-<id>-NNN { b }                pedaços (~900 KB) de cada mp3, sem compressão
 
    Quem pode ler: só quem tem um documento em "acessos/<o seu uid>" cujo código ainda existe em
    "convites/<código>". Cada pessoa tem o seu código (criado à mão no Firestore, com o nome dela),
@@ -159,6 +162,25 @@ function lerConteudo(nome) {
   return CACHE.get(nome);
 }
 
+// ---------- Podcasts: cada mp3 está em pedaços (o Firestore não aceita documentos com mais de 1 MB) ----------
+// Descarrega os pedaços (6 de cada vez), junta-os num ficheiro e vai avisando o progresso (0 a 1).
+async function lerAudio(podcast, progresso) {
+  const pedacos = new Array(podcast.partes);
+  let feitos = 0, proximo = 0;
+  async function trabalhador() {
+    while (proximo < podcast.partes) {
+      const n = proximo++;
+      const nome = 'audio-' + podcast.id + '-' + String(n + 1).padStart(3, '0');
+      const s = await getDoc(doc(db, 'conteudo', nome));
+      if (!s.exists()) throw new Error('Falta o pedaço "' + nome + '" no Firestore.');
+      pedacos[n] = s.data().b.toUint8Array();
+      if (progresso) progresso(++feitos / podcast.partes);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(6, podcast.partes) }, trabalhador));
+  return new Blob(pedacos, { type: 'audio/mpeg' });
+}
+
 // ---------- Carregar scripts da página, pela ordem ----------
 function carregarScript(item) {
   const src = typeof item === 'string' ? item : item.src;
@@ -184,7 +206,12 @@ async function carregarDados(opc) {
   }
   if (opc.manualIndex) window.MANUAL_INDEX = await lerConteudo('manual-index');
   // Usado por manual.js para pedir o texto de cada módulo quando é preciso.
-  window.DADOS = { modulo: (id) => lerConteudo('m-' + id) };
+  window.DADOS = {
+    modulo: (id) => lerConteudo('m-' + id),
+    flashcards: (id) => lerConteudo('fc-' + id), // cartas de uma apresentação, ex.: 'psi-05'
+    podcasts: () => lerConteudo('audios-index').then((d) => d.lista),
+    audio: lerAudio,
+  };
 }
 
 export async function iniciar(opc) {

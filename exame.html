@@ -25,6 +25,7 @@
         <a href="testes.html">Testes</a>
         <a href="exame.html" aria-current="page">Exame</a>
         <a href="apresentacoes.html">Apresentações</a>
+        <a href="podcasts.html">Podcasts</a>
         <a href="simulador.html">Simulador</a>
         <div class="menu-jogos">
           <button type="button" class="mj-bt" aria-expanded="false" aria-haspopup="true" aria-controls="mj-lista">
@@ -40,7 +41,7 @@
     </header>
     <div class="wrap"><main id="main"></main></div>
     <script type="module">
-      import { iniciar } from './js/dados.js';
+      import { iniciar } from './js/dados.js?v=2';
       iniciar({ quiz: true, scripts: [{ src: 'js/apresentacoes-refs.js?v=1', opcional: true }, 'js/ver-manual.js?v=7', 'js/exame.js?v=5'] });
     </script>
     <script src="js/menu-jogos.js" defer></script>

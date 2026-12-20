@@ -231,7 +231,7 @@
     abrir(s.apId, s.i || 0);
     if (s.dec > 0) inicio = Date.now() - s.dec; // o cronómetro continua de onde estava
     if (s.flash && s.fc && ap.flash) {
-      carregarFlash(prefixo(ap)).then(function () {
+      carregarFlash().then(function () {
         todas = window.FLASHCARDS[ap.id];
         var de = function (l) { return l.map(function (k) { return todas[k]; }).filter(Boolean); };
         filtro = s.fc.filtro; baralho = de(s.fc.baralho); pos = s.fc.pos; virada = s.fc.virada; certas = s.fc.certas; falhadas = de(s.fc.falhadas);
@@ -369,21 +369,18 @@
   }
 
   // ---------- Flashcards ----------
-  // As cartas vêm de js/flashcards/<disciplina>.js (carregado só quando se abre os flashcards).
+  // As cartas vêm do Firestore (carregadas só quando se abre os flashcards).
   // Cada carta é [pergunta, resposta, dificuldade]; a dificuldade é 0 (fácil), 1 (média), 2 (difícil) ou null.
   var NIVEIS = ['Fácil', 'Média', 'Difícil'];
   var todas = [], baralho = [], pos = 0, virada = false, certas = 0, falhadas = [], filtro = -1; // filtro -1 = todas
   var fcApId = null; // apresentação a que pertence o baralho atual (ao voltar aos flashcards da mesma, continuas onde estavas)
 
-  var carregarFlash = function (pref) {
-    if (window.FLASHCARDS && window.FLASHCARDS[ap.id]) return Promise.resolve();
-    return new Promise(function (ok, erro) {
-      var s = document.createElement('script');
-      s.src = 'js/flashcards/' + pref + '.js?v=1';
-      s.onload = ok;
-      s.onerror = erro;
-      document.head.appendChild(s);
-    });
+  // Vêm do Firestore (conteudo/fc-<id>) e ficam em window.FLASHCARDS[id] depois de pedidos.
+  var carregarFlash = function () {
+    window.FLASHCARDS = window.FLASHCARDS || {};
+    var id = ap.id;
+    if (window.FLASHCARDS[id]) return Promise.resolve();
+    return window.DADOS.flashcards(id).then(function (cartas) { window.FLASHCARDS[id] = cartas; });
   };
   var cartaHtml = function (t) { return texto(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); };
   var baralhar = function (lista) {
@@ -409,7 +406,7 @@
     guardar();
     if (!ligar) return;
     f.innerHTML = '<p class="fc-msg">A carregar…</p>';
-    carregarFlash(prefixo(ap)).then(function () {
+    carregarFlash().then(function () {
       todas = window.FLASHCARDS[ap.id];
       if (fcApId !== ap.id) {
         fcApId = ap.id;
