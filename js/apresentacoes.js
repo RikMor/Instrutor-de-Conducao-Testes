@@ -79,6 +79,8 @@
   var daDisc = function (d) { return LISTA.filter(function (a) { return prefixo(a) === d; }); };
 
   // Passo 1: cartões das disciplinas. Passo 2: as apresentações da disciplina escolhida.
+  var soFlash = /[?&]flashcards=1/.test(location.search);
+
   function lista() {
     ap = null;
     guardar(); // saiu da apresentação: apaga o que estava guardado
@@ -86,7 +88,7 @@
     main.className = '';
     var slides = LISTA.reduce(function (t, a) { return t + a.total; }, 0);
     if (!disc) {
-      main.innerHTML = '<div class="ap-topo"><div><h1>Apresentações</h1><p>Escolhe a disciplina e depois a apresentação.</p></div>' +
+      main.innerHTML = '<div class="ap-topo"><div><h1>' + (soFlash ? 'Flashcards' : 'Apresentações') + '</h1><p>Escolhe a disciplina e depois a apresentação.</p></div>' +
         '<div class="ap-num"><div><b>' + LISTA.length + '</b><span>apresentações</span></div><div><b>' + slides + '</b><span>diapositivos</span></div></div></div>' +
         '<div class="ap-disciplinas">' + Object.keys(NOME_CURTO).map(function (d) {
           var itens = daDisc(d), total = itens.reduce(function (t, a) { return t + a.total; }, 0);
@@ -110,12 +112,13 @@
 
   function grupos() {
     var q = pesquisa.trim().toLowerCase();
-    var itens = daDisc(disc).filter(function (a) { return !q || (a.titulo + ' ' + a.num).toLowerCase().indexOf(q) >= 0; });
+    var itens = daDisc(disc).filter(function (a) { if (soFlash && !a.flash) return false;
+      return !q || (a.titulo + ' ' + a.num).toLowerCase().indexOf(q) >= 0; });
     $('#grupos').innerHTML = itens.map(function (a) {
       return '<button type="button" class="ap-card" data-id="' + a.id + '"><span class="ap-n">' + a.num + '</span><h3>' + texto(a.titulo) + '</h3>' +
         '<span class="ap-meta"><span>' + a.total + ' diapositivos' + (a.flash ? ' · ' + a.flash + ' flashcards' : '') + (daAp(a.id).length ? ' · ' + daAp(a.id).length + ' perguntas' : '') + '</span><span class="ap-ver">Abrir →</span></span></button>';
     }).join('') || '<p class="ap-vazio">Nenhuma apresentação encontrada.</p>';
-    $('#grupos').querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { abrir(b.dataset.id, 0); }; });
+    $('#grupos').querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { abrir(b.dataset.id, 0); if (soFlash) flash(true); }; });
   }
 
   function abrir(id, n) {
@@ -574,6 +577,6 @@
 
   var q = new URLSearchParams(location.search);
   if (q.get('ap')) abrir(q.get('ap'), Number(q.get('n')) || 0);
-  else if (!restaurar()) lista();
+  else if (soFlash || !restaurar()) lista();
   window.addEventListener('pagehide', guardar);
 })();
