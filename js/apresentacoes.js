@@ -231,6 +231,7 @@
     var recarga = nav.type === 'reload' || nav.type === 'back_forward';
     var aMeio = (s.pratica && s.pr && s.pr.i < s.pr.lista.length) || (s.flash && s.fc && s.fc.pos < s.fc.baralho.length); // teste das perguntas ou flashcards por acabar
     if (!recarga && !aMeio) return false; // ao entrar de novo pelo menu só se retoma um teste a meio
+    if (s.flash && !recarga) return false; // entrar pelo menu abre as apresentações, nunca os flashcards
     abrir(s.apId, s.i || 0);
     if (s.dec > 0) inicio = Date.now() - s.dec; // o cronómetro continua de onde estava
     if (s.flash && s.fc && ap.flash) {
