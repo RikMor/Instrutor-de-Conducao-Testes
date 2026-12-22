@@ -35,7 +35,27 @@
     {"id": "psi-05", "disc": "Psicologia na Condução", "num": 5, "titulo": "O Condutor, o Meio e o Cérebro", "total": 10, "flash": 119},
     {"id": "psi-06", "disc": "Psicologia na Condução", "num": 6, "titulo": "Álcool e a Degradação Visual na Condução", "total": 10, "flash": 119},
     {"id": "psi-07", "disc": "Psicologia na Condução", "num": 7, "titulo": "Dinâmica da Alcoolemia na Condução", "total": 8, "flash": 137},
-    {"id": "psi-08", "disc": "Psicologia na Condução", "num": 8, "titulo": "Psicologia do Risco na Condução", "total": 10, "flash": 135}
+    {"id": "psi-08", "disc": "Psicologia na Condução", "num": 8, "titulo": "Psicologia do Risco na Condução", "total": 10, "flash": 135},
+    {"id": "socorros-01", "disc": "Primeiros Socorros", "num": 1, "titulo": "O Manual Tático do Socorrista", "total": 12},
+    {"id": "socorros-02", "disc": "Primeiros Socorros", "num": 2, "titulo": "A Linha de Vida: o Papel do Oxigénio", "total": 15},
+    {"id": "socorros-03", "disc": "Primeiros Socorros", "num": 3, "titulo": "A Cadeia de Sobrevivência", "total": 13},
+    {"id": "socorros-04", "disc": "Primeiros Socorros", "num": 4, "titulo": "Suporte Básico de Vida: o Protocolo de Emergência", "total": 15},
+    {"id": "socorros-05", "disc": "Primeiros Socorros", "num": 5, "titulo": "Protocolos de Atuação em Emergência", "total": 21},
+    {"id": "socorros-06", "disc": "Primeiros Socorros", "num": 6, "titulo": "Protocolos de SBV, Feridas e Imobilizações", "total": 21},
+    {"id": "socorros-07", "disc": "Primeiros Socorros", "num": 7, "titulo": "Protocolos de Emergência e Suporte Básico de Vida", "total": 7},
+    {"id": "socorros-08", "disc": "Primeiros Socorros", "num": 8, "titulo": "Resposta a Emergências e Suporte Básico de Vida", "total": 18},
+    {"id": "socorros-09", "disc": "Primeiros Socorros", "num": 9, "titulo": "O Código 09: A Cadeia de Sobrevivência", "total": 14},
+    {"id": "socorros-10", "disc": "Primeiros Socorros", "num": 10, "titulo": "Os 10 Críticos nos Primeiros Socorros", "total": 10},
+    {"id": "socorros-11", "disc": "Primeiros Socorros", "num": 11, "titulo": "112: O Sistema Nervoso da Sobrevivência", "total": 11},
+    {"id": "socorros-12", "disc": "Primeiros Socorros", "num": 12, "titulo": "Os 12 Pilares de Atuação", "total": 12},
+    {"id": "socorros-13", "disc": "Primeiros Socorros", "num": 13, "titulo": "Do Suporte Básico à Abordagem de Sistemas", "total": 13},
+    {"id": "socorros-14", "disc": "Primeiros Socorros", "num": 14, "titulo": "Protocolos Vitais e Intervenção Rápida", "total": 14},
+    {"id": "socorros-15", "disc": "Primeiros Socorros", "num": 15, "titulo": "Suporte Básico de Vida: o Algoritmo de Reanimação", "total": 15},
+    {"id": "socorros-16", "disc": "Primeiros Socorros", "num": 16, "titulo": "Suporte de Vida e Estabilização de Vítimas", "total": 16},
+    {"id": "socorros-17", "disc": "Primeiros Socorros", "num": 17, "titulo": "Os 17 Tópicos Essenciais", "total": 17},
+    {"id": "socorros-18", "disc": "Primeiros Socorros", "num": 18, "titulo": "Guia Completo de Ação", "total": 18},
+    {"id": "socorros-19", "disc": "Primeiros Socorros", "num": 19, "titulo": "O Guia Sistémico de Salvamento", "total": 28},
+    {"id": "socorros-20", "disc": "Primeiros Socorros", "num": 20, "titulo": "O Kit do Socorrista", "total": 20}
   ];
   var main = document.querySelector('#main');
   var publico = /[?&]publico=1/.test(location.search);
@@ -48,15 +68,16 @@
   var dados = function (n) { return window.DADOS.modulo('ap-' + ap.id + '-' + String(n + 1).padStart(2, '0')); };
   var $ = function (s) { return main.querySelector(s); };
 
-  var CLASSE = { mec: 'd-mec', ped: 'd-ped', psi: 'd-psi' };
-  var NOME_CURTO = { mec: 'Mecânica', ped: 'Pedagogia', psi: 'Psicologia' }; // ordem dos cartões
+  var CLASSE = { mec: 'd-mec', ped: 'd-ped', psi: 'd-psi', socorros: 'd-mec' };
+  var NOME_CURTO = { mec: 'Mecânica', ped: 'Pedagogia', psi: 'Psicologia', socorros: 'Primeiros Socorros' }; // ordem dos cartões
   var disc = null, pesquisa = ''; // disc = disciplina aberta (mec, ped, psi) ou null no ecrã das disciplinas
   var prefixo = function (a) { return a.id.split('-')[0]; };
   var texto = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var DESCRICAO = {
     mec: 'Veículos pesados, motores, tacógrafos, travagem, legislação de transportes e conformidade ambiental.',
     ped: 'Fundamentos da pedagogia, aprendizagem, planificação, métodos de ensino e avaliação.',
-    psi: 'Perceção, decisão e comportamento do condutor, álcool, fadiga e psicologia do risco.'
+    psi: 'Perceção, decisão e comportamento do condutor, álcool, fadiga e psicologia do risco.',
+    socorros: 'Suporte básico de vida, cadeia de sobrevivência, 112 e atuação em emergências.'
   };
   // Texto de um slide: "Título\n\ncorpo" -> título a negrito e corpo por baixo.
   var formatar = function (n) {
@@ -90,7 +111,7 @@
     if (!disc) {
       main.innerHTML = '<div class="ap-topo"><div><h1>' + (soFlash ? 'Flashcards' : 'Apresentações') + '</h1><p>Escolhe a disciplina e depois a apresentação.</p></div>' +
         '<div class="ap-num"><div><b>' + LISTA.length + '</b><span>apresentações</span></div><div><b>' + slides + '</b><span>diapositivos</span></div></div></div>' +
-        '<div class="ap-disciplinas">' + Object.keys(NOME_CURTO).map(function (d) {
+        '<div class="ap-disciplinas">' + Object.keys(NOME_CURTO).filter(function (d) { return !soFlash || daDisc(d).some(function (a) { return a.flash; }); }).map(function (d) {
           var itens = daDisc(d), total = itens.reduce(function (t, a) { return t + a.total; }, 0);
           return '<button type="button" class="ap-disc ' + CLASSE[d] + '" data-d="' + d + '"><span class="ap-disc-n">' + itens.length + '</span>' +
             '<h2>' + texto(itens[0].disc) + '</h2><p>' + DESCRICAO[d] + '</p>' +
@@ -513,7 +534,7 @@
       img.alt = 'Diapositivo ' + (n + 1);
       img.src = 'data:image/webp;base64,' + d.img;
       f.querySelector('.pg-img').prepend(img);
-      f.querySelector('figcaption').innerHTML = formatar(d.n) + '<span class="onde">' + botaoManual(d.n) + '</span>';
+      f.querySelector('figcaption').innerHTML = d.n ? formatar(d.n) + '<span class="onde">' + botaoManual(d.n) + '</span>' : '';
     }, function () { f.querySelector('figcaption').textContent = 'Não foi possível carregar este diapositivo.'; });
   }
 
@@ -529,7 +550,8 @@
       $('.palco img').alt = 'Diapositivo ' + (i + 1);
       $('#guiao').innerHTML = formatar(d.n);
       $('#onde').innerHTML = botaoManual(d.n);
-      $('#onde').hidden = false;
+      $('#onde').hidden = !d.n;
+      $('#guiao').parentNode.hidden = !d.n;
       $('#num').textContent = (i + 1) + ' / ' + ap.total;
       $('#prog').style.width = ((i + 1) / ap.total * 100) + '%';
     }, function () { $('#guiao').textContent = 'Não foi possível carregar este diapositivo. Confirma que a apresentação foi enviada para o Firebase.'; });
