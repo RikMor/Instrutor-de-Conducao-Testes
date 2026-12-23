@@ -55,7 +55,19 @@
     {"id": "socorros-17", "disc": "Primeiros Socorros", "num": 17, "titulo": "Os 17 Tópicos Essenciais", "total": 17},
     {"id": "socorros-18", "disc": "Primeiros Socorros", "num": 18, "titulo": "Guia Completo de Ação", "total": 18},
     {"id": "socorros-19", "disc": "Primeiros Socorros", "num": 19, "titulo": "O Guia Sistémico de Salvamento", "total": 28},
-    {"id": "socorros-20", "disc": "Primeiros Socorros", "num": 20, "titulo": "O Kit do Socorrista", "total": 20}
+    {"id": "socorros-20", "disc": "Primeiros Socorros", "num": 20, "titulo": "O Kit do Socorrista", "total": 20},
+    {"id": "socorros-21", "disc": "Primeiros Socorros", "num": 21, "titulo": "Manual de Primeiros Socorros", "total": 21},
+    {"id": "socorros-22", "disc": "Primeiros Socorros", "num": 22, "titulo": "Manual de Primeiros Socorros", "total": 22},
+    {"id": "socorros-23", "disc": "Primeiros Socorros", "num": 23, "titulo": "Manual do Socorrista", "total": 23},
+    {"id": "socorros-24", "disc": "Primeiros Socorros", "num": 24, "titulo": "Manual Tático de Primeiros Socorros", "total": 24},
+    {"id": "socorros-25", "disc": "Primeiros Socorros", "num": 25, "titulo": "Guia de Primeiros Socorros", "total": 25},
+    {"id": "socorros-26", "disc": "Primeiros Socorros", "num": 26, "titulo": "Primeiros Socorros Respiratórios", "total": 12},
+    {"id": "socorros-27", "disc": "Primeiros Socorros", "num": 27, "titulo": "Desobstrução das Vias Aéreas", "total": 10},
+    {"id": "socorros-28", "disc": "Primeiros Socorros", "num": 28, "titulo": "Protocolo de Queimaduras Químicas", "total": 9},
+    {"id": "socorros-29", "disc": "Primeiros Socorros", "num": 29, "titulo": "Desobstrução das Vias Aéreas em Lactentes", "total": 8},
+    {"id": "socorros-30", "disc": "Primeiros Socorros", "num": 30, "titulo": "Manual Tático de Primeiros Socorros", "total": 30},
+    {"id": "socorros-31", "disc": "Primeiros Socorros", "num": 31, "titulo": "Protocolo de Emergência e Primeiros Socorros", "total": 21},
+    {"id": "socorros-32", "disc": "Primeiros Socorros", "num": 32, "titulo": "Guia para Picadas e Mordeduras", "total": 10}
   ];
   var main = document.querySelector('#main');
   var publico = /[?&]publico=1/.test(location.search);
