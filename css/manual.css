@@ -6,7 +6,7 @@
   --st: #0b4a9c; /* títulos secundários */
   --marca: #ffe27a; /* destaque da pesquisa */
 }
-@media (prefers-color-scheme: dark) {
+@media screen {
   :root {
     --st: #8dbbff;
     --marca: #7a6200;

@@ -8,7 +8,7 @@
   --c4: #6b3fc0;
   --topo: 57px; /* altura do cabeçalho fixo */
 }
-@media (prefers-color-scheme: dark) {
+@media screen {
   :root {
     --c1: #6aa8ff;
     --c2: #f0a45a;

@@ -20,9 +20,9 @@
   --sh: 0 1px 2px rgba(19, 32, 51, 0.06), 0 8px 24px -12px rgba(19, 32, 51, 0.18);
   --fonte: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --titulos: 'Archivo', 'Atkinson Hyperlegible', system-ui, sans-serif;
-  color-scheme: light dark;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
+@media screen {
   :root {
     --bg: #0d141f;
     --pa: #152031;
@@ -247,4 +247,49 @@ input[type='radio'] {
 @media (max-width: 760px) {
   .topo { flex-wrap: wrap; }
   .ligacoes { flex-wrap: wrap; }
+}
+
+/* ---------- Acabamento visual ---------- */
+body {
+  background:
+    radial-gradient(120% 420px at 50% 0, var(--ac-suave), transparent 70%) no-repeat,
+    var(--bg);
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+::selection {
+  background: var(--am);
+  color: #132033;
+}
+.topo {
+  box-shadow: 0 6px 20px -18px rgba(19, 32, 51, 0.6);
+}
+.btn {
+  border-radius: 12px;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn.p {
+  box-shadow: 0 8px 18px -10px var(--ac);
+}
+
+/* ---------- Tema escuro (igual à página inicial) ---------- */
+@media screen {
+  :root {
+    color-scheme: dark;
+    --bg: #12171e;
+    --pa: #1b232d;
+    --pa2: #222c38;
+    --fg: #eef2f7;
+    --mu: #aab6c4;
+    --bd: #2d3947;
+    --ac: #ffc21a;
+    --ac-fg: #12171e;
+    --ac-suave: #332d1b;
+  }
 }

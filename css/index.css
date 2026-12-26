@@ -1,100 +1,28 @@
-/* index.css — página inicial. Usa as variáveis e o cabeçalho de base.css. */
-
-.pagina {
-  width: 100%;
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 2.4rem 1.2rem 1rem;
-}
-
-/* ---------- Introdução (alinhada à esquerda) ---------- */
-.intro {
-  max-width: 40rem;
-  margin-bottom: 2.2rem;
-}
-.intro h1 {
-  margin: 0 0 0.6rem;
-  font-weight: 800;
-  font-size: clamp(2rem, 5.2vw, 3rem);
-  letter-spacing: -0.01em;
-}
-.intro p {
-  margin: 0;
-  color: var(--mu);
-  font-size: 1.15rem;
-}
-
-/* ---------- Grupos e cartões ---------- */
-.grupo {
-  margin: 0 0 0.8rem;
-  font: 700 1.05rem/1.2 var(--fonte);
-  color: var(--mu);
-}
-section + section {
-  margin-top: 2rem;
-}
-.grelha {
-  display: grid;
-  gap: 1rem;
-}
-.grelha.dois {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-}
-
-.modo {
-  display: flex;
-  align-items: flex-start;
-  gap: 1.1rem;
-  padding: 1.3rem 1.3rem 1.2rem;
-  border: 1.5px solid var(--bd);
-  border-radius: var(--r);
-  background: var(--pa);
-  color: inherit;
-  text-decoration: none;
-  transition: border-color 0.12s, box-shadow 0.12s;
-}
-.modo:hover {
-  border-color: var(--ac);
-  box-shadow: var(--sh);
-}
-.modo .sinal {
-  flex: none;
-  width: 56px;
-  height: 56px;
-}
-.modo.grande {
-  padding: 1.6rem 1.5rem 1.5rem;
-}
-.modo.grande .sinal {
-  width: 72px;
-  height: 72px;
-}
-.modo h3 {
-  margin: 0 0 0.3rem;
-  font-weight: 800;
-  font-size: 1.3rem;
-}
-.modo.grande h3 {
-  font-size: 1.5rem;
-}
-.modo p {
-  margin: 0 0 0.9rem;
-  color: var(--mu);
-  font-size: 1rem;
-  line-height: 1.5;
-}
-.ir {
-  display: inline-block;
-  padding: 0.5rem 1.1rem;
-  border-radius: 10px;
-  background: var(--ac);
-  color: var(--ac-fg);
-  font-weight: 700;
-}
-.modo:not(.grande) .ir {
-  background: var(--ac-suave);
-  color: var(--ac);
-}
+/* index.css — página inicial (tema escuro). Usa as variáveis e o cabeçalho de base.css. */
+.pagina { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 1.2rem 1rem; }
+.intro { position: relative; overflow: hidden; padding: 3rem 0; }
+.intro > :not(.estrada) { position: relative; }
+.estrada { position: absolute; right: 0; top: 0; width: 360px; height: 100%; }
+.intro h1 { max-width: 12ch; margin: 0; font-weight: 800; font-size: clamp(2.2rem, 6vw, 3.3rem); line-height: 1.08; }
+.intro em { font-style: normal; color: var(--ac); }
+.intro p { margin: 0.7rem 0 0; color: var(--mu); font-size: 1.15rem; }
+.botoes { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+.botoes a { padding: 0.7rem 1.4rem; border: 1px solid #4a5868; border-radius: 99px; background: var(--bg); color: var(--fg); font-weight: 700; text-decoration: none; }
+.botoes a.principal { border-color: var(--ac); background: var(--ac); color: var(--ac-fg); }
+.botoes a:hover { filter: brightness(1.15); }
+section + section { margin-top: 1.8rem; }
+h2 { margin: 0 0 0.8rem; font-size: 1.2rem; }
+.metodos h2 { color: #ffc21a; }
+.jogos h2 { color: #ff8a7a; }
+.grelha { display: grid; gap: 0.8rem; grid-template-columns: repeat(4, 1fr); }
+.jogos .grelha { grid-template-columns: repeat(3, 1fr); }
+.cartao { display: flex; flex-direction: column; gap: 0.8rem; padding: 1.1rem; border: 1px solid var(--bd); border-radius: 16px; background: var(--pa); color: var(--fg); text-decoration: none; transition: transform 0.15s, border-color 0.15s; }
+.cartao:hover { border-color: var(--ac); transform: translateY(-3px); }
+.cartao b { display: block; font: 800 1.08rem/1.3 var(--titulos); }
+.cartao small { display: block; color: var(--mu); font-size: 0.9rem; line-height: 1.4; }
+.icone { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 12px; background: #ffc21a; }
+.jogos .icone { background: #ff8a7a; }
+.icone svg { width: 24px; height: 24px; fill: none; stroke: #12171e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- Rodapé ---------- */
 .rodape {
@@ -109,10 +37,13 @@ section + section {
   margin: 0;
 }
 
-@media (max-width: 480px) {
-  .modo,
-  .modo.grande {
-    flex-direction: column;
-    gap: 0.8rem;
-  }
+@media (max-width: 760px) {
+  .estrada { opacity: 0.35; }
+  .grelha, .jogos .grelha { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 420px) {
+  .grelha, .jogos .grelha { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cartao { transition: none; }
 }

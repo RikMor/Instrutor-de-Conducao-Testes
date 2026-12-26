@@ -35,7 +35,7 @@
 .d-mec { --cor: #0b57b7; }
 .d-ped { --cor: #b4540a; }
 .d-psi { --cor: #0f7b6c; }
-@media (prefers-color-scheme: dark) { .d-mec { --cor: #6aa8ff; } .d-ped { --cor: #f0a35e; } .d-psi { --cor: #4fd1b8; } }
+@media screen { .d-mec { --cor: #6aa8ff; } .d-ped { --cor: #f0a35e; } .d-psi { --cor: #4fd1b8; } }
 
 /* Cartões das disciplinas */
 .ap-disciplinas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.2rem; }
