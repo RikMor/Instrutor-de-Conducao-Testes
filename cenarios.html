@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Cenários de rua</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/cenarios.css?v=8" />
+  </head>
+  <body>
+    <header class="topo">
+      <a class="marca" href="index.html">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" fill="#0b57b7" /><rect x="3.5" y="3.5" width="25" height="25" rx="5" fill="none" stroke="#fff" stroke-width="1.6" /><path d="M16 24V10m0 0-5 5m5-5 5 5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <span>Instrutor de Condução</span>
+      </a>
+      <nav class="ligacoes" aria-label="Principal">
+        <a href="manual.html">Manual</a>
+        <a href="testes.html">Testes</a>
+        <a href="exame.html">Exame</a>
+        <a href="apresentacoes.html">Apresentações</a>
+        <a href="podcasts.html">Podcasts</a>
+        <a href="simulador.html">Simulador</a>
+        <div class="menu-jogos">
+          <button type="button" class="mj-bt" aria-expanded="false" aria-haspopup="true" aria-controls="mj-lista">
+            Jogos
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <div class="mj-lista" id="mj-lista" hidden>
+            <a href="Torre_das_Cartas.html">Torre do Código de Condução</a>
+            <a href="milionario.html">Quem quer ser milionário?</a>
+          </div>
+        </div>
+      </nav>
+    </header>
+<main><div class="cen" id="cen"><aside class="sinais"><input id="procurar" type="search" placeholder="Procurar sinal: stop, B2…" aria-label="Procurar sinal"><div id="sinais"></div></aside><div class="palco"><canvas id="tela" aria-label="Cenário de rua visto de cima"></canvas><canvas id="tela3d" hidden aria-label="Vista do condutor"></canvas><div class="vista"><button type="button" id="fp" aria-pressed="false">👁️ 1.ª pessoa</button><button type="button" id="mais" title="Aproximar" aria-label="Aproximar">+</button><button type="button" id="menos" title="Afastar" aria-label="Afastar">−</button><button type="button" id="centrar" title="Centrar" aria-label="Centrar">⌖</button><button type="button" id="ecra" title="Ecrã inteiro" aria-label="Ecrã inteiro">⛶</button></div><div class="leitor"><button type="button" id="repor" title="Voltar ao início" aria-label="Voltar ao início">⏮</button><button type="button" id="recuar" title="Recuar" aria-label="Recuar">⏪</button><button type="button" id="play" title="Reproduzir ou pausar" aria-label="Reproduzir ou pausar">▶</button><button type="button" id="avancar" title="Avançar" aria-label="Avançar">⏩</button><input type="range" id="tempo" min="0" max="1000" value="0" aria-label="Linha do tempo"><select id="vel" aria-label="Velocidade"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><select id="camara" aria-label="Câmara"><option value="">Câmara livre</option></select></div></div><div class="painel"><nav class="sub" aria-label="EEEC"><a href="sinais.html">Sinais de trânsito</a><a href="cenarios.html" aria-current="page">Cenários de rua</a></nav><section id="veiculo" hidden><h2 id="vtxt">Veículo</h2><input type="range" id="vkm" min="5" max="120" step="5" aria-label="Velocidade do veículo em km/h" style="width:100%"><div class="fila"><button type="button" id="semrota">Apagar trajeto</button></div></section><section><h2>Estrada</h2><div class="fila"><button type="button" data-via="cruzamento">Cruzamento</button><button type="button" data-via="entroncamento">Entroncamento</button><button type="button" data-via="rotunda">Rotunda</button><button type="button" data-via="reta">Reta</button><button type="button" data-via="livre">🛠️ Construir ruas</button></div><div class="fila" id="construir" hidden><button type="button" data-modo="rua">Rua reta</button><button type="button" data-modo="curva">Rua à mão</button><button type="button" data-modo="rotunda">Rotunda</button><button type="button" data-modo="tirar">Apagar rua</button><select id="vias" aria-label="Número de vias"><option value="1">1 via</option><option value="2" selected>2 vias</option><option value="3">3 vias</option><option value="4">4 vias</option></select></div></section><section><h2>Juntar</h2><div class="fila"><button type="button" data-juntar="carro">🚗 Carro</button><button type="button" data-juntar="camiao">🚚 Camião</button><button type="button" data-juntar="mota">🏍️ Mota</button><button type="button" data-juntar="peao">🚶 Peão</button><button type="button" data-juntar="semaforo">🚦 Semáforo</button><button type="button" data-juntar="passadeira">🦓 Passadeira</button><button type="button" data-juntar="estacionamento">🅿️ Estacionamento</button><button type="button" data-juntar="paragem">🚏 Paragem de autocarro</button></div></section><section><h2>Editar</h2><div class="fila"><button type="button" data-modo="mover">✋ Mover</button><button type="button" data-modo="rota">✏️ Desenhar trajeto</button></div><div class="fila"><button type="button" id="anular" title="↶ Retroceder" aria-label="↶ Retroceder">↶ Retroceder</button><button type="button" id="esq" title="↺ Rodar" aria-label="↺ Rodar">↺ Rodar</button><button type="button" id="dir" title="↻ Rodar" aria-label="↻ Rodar">↻ Rodar</button><button type="button" id="luz" title="Mudar luz" aria-label="Mudar luz">Mudar luz</button><button type="button" id="apagar" title="Apagar" aria-label="Apagar">Apagar</button><button type="button" id="limpar" title="Limpar tudo" aria-label="Limpar tudo">Limpar tudo</button></div></section><section><h2>Explicação</h2><button type="button" id="esconder" title="Mostrar / esconder" aria-label="Mostrar / esconder">Mostrar / esconder</button><textarea id="nota" rows="4" aria-label="Explicação" placeholder="Quem teve a culpa e porquê" hidden></textarea></section></div></div></main>
+<script src="js/sinais-dados.js"></script><script src="js/cenarios.js?v=8"></script><script src="js/three.min.js"></script><script src="js/cenarios-3d.js?v=8"></script><script src="js/menu-jogos.js" defer></script>
+<script type="module" src="js/professor/professor.js"></script>
+</body></html>

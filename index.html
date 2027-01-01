@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Instrutor de Condução</title>
+    <meta name="description" content="Manual, testes por tema e jogos para estudar para o curso de instrutor de condução." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/index.css" />
+  </head>
+  <body>
+    <header class="topo">
+      <a class="marca" href="index.html">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" fill="#0b57b7" /><rect x="3.5" y="3.5" width="25" height="25" rx="5" fill="none" stroke="#fff" stroke-width="1.6" /><path d="M16 24V10m0 0-5 5m5-5 5 5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <span>Instrutor de Condução</span>
+      </a>
+      <nav class="ligacoes" aria-label="Principal">
+        <a href="manual.html">Manual</a>
+        <a href="testes.html">Testes</a>
+        <a href="exame.html">Exame</a>
+        <a href="apresentacoes.html">Apresentações</a>
+        <a href="podcasts.html">Podcasts</a>
+        <a href="simulador.html">Simulador</a>
+        <div class="menu-jogos">
+          <button type="button" class="mj-bt" aria-expanded="false" aria-haspopup="true" aria-controls="mj-lista">
+            Jogos
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <div class="mj-lista" id="mj-lista" hidden>
+            <a href="Torre_das_Cartas.html">Torre do Código de Condução</a>
+            <a href="milionario.html">Quem quer ser milionário?</a>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="pagina">
+      <section class="intro">
+        <svg class="estrada" viewBox="0 0 360 240" aria-hidden="true"><path d="M30 240 190 20h30L380 240Z" fill="#1a222c"/><path d="M30 240 190 20M380 240 220 20" stroke="#eef2f7" stroke-width="3" opacity=".5"/><path d="M205 36v14M205 70v24M205 120v36M205 188v52" stroke="#ffc21a" stroke-width="7"/></svg>
+        <h1>Hoje, o que vais <em>estudar?</em></h1>
+        <p>Curso de instrutor de condução</p>
+        <div class="botoes">
+          <a class="principal" href="testes.html">Fazer os testes</a>
+          <a href="exame.html">Exame</a>
+        </div>
+      </section>
+
+      <section class="metodos" aria-labelledby="h-sala">
+        <h2 id="h-sala">Métodos de aprendizagem</h2>
+        <div class="grelha">
+          <a class="cartao" href="manual.html">
+            <span class="icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6 0 8 2 2-2 5-3 8-2v13c-3-1-6 0-8 2-2-2-5-3-8-2ZM12 7v13"/></svg></span>
+            <span><b>Manual</b><small>Resumos e legislação</small></span>
+          </a>
+          <a class="cartao" href="apresentacoes.html">
+            <span class="icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3ZM12 16v5M8 21h8"/></svg></span>
+            <span><b>Apresentações</b><small>Os slides das aulas</small></span>
+          </a>
+          <a class="cartao" href="podcasts.html">
+            <span class="icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+            <span><b>Podcasts</b><small>Aulas em áudio</small></span>
+          </a>
+          <a class="cartao" href="sinais.html">
+            <span class="icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2ZM12 10v5M12 18v.1"/></svg></span>
+            <span><b>EEEC</b><small>Empresa Exploradora de Escola de Condução</small></span>
+          </a>
+        </div>
+      </section>
+
+      <section class="jogos" aria-labelledby="h-jogos">
+        <h2 id="h-jogos">Jogos dinâmicos</h2>
+        <div class="grelha">
+          <a class="cartao" href="Torre_das_Cartas.html">
+            <span class="icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V6h3V3h2v3h2V3h2v3h3v15Z"/></svg></span>
+            <span><b>Torre do Código</b><small>Combates com perguntas</small></span>
+          </a>
+          <a class="cartao" href="milionario.html">
+            <span class="icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM15 9a4 4 0 1 0 0 6M8 11h5M8 13h5"/></svg></span>
+            <span><b>Milionário</b><small>Quem quer ser milionário?</small></span>
+          </a>
+          <a class="cartao" href="simulador.html">
+            <span class="icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M5 17l2-7h10l2 7M7 17v3M17 17v3"/></svg></span>
+            <span><b>Simulador de secretaria</b><small>Gestão da escola</small></span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="rodape">
+      <p>Temas: Psicologia na Condução · Trânsito e Segurança Rodoviária · Código da Estrada e Mecânica · Métodos de Ensino e Pedagogia · Legislação</p>
+    </footer>
+    <script src="js/menu-jogos.js" defer></script>
+  <script type="module" src="js/professor/professor.js"></script>
+</body>
+</html>

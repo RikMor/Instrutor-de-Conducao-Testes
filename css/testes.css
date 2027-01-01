@@ -1,0 +1,495 @@
+/* testes.css — página de Testes (Sozinho e Multijogador).
+   As cores e o cabeçalho vêm de base.css; aqui está só o que é próprio desta página. */
+
+:root {
+  --c1: #0b57b7;
+  --c2: #b4540a;
+  --c3: #12793a;
+  --c4: #6b3fc0;
+  --topo: 57px; /* altura do cabeçalho fixo */
+}
+@media screen {
+  :root {
+    --c1: #6aa8ff;
+    --c2: #f0a45a;
+    --c3: #4cc27a;
+    --c4: #b79bff;
+  }
+}
+
+.wrap {
+  display: block;
+}
+main {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 1.6rem 1.2rem 4rem;
+}
+h1.t {
+  margin: 0.2rem 0 0.5rem;
+  font-weight: 800;
+  font-size: clamp(1.7rem, 4.5vw, 2.2rem);
+}
+main h2 {
+  margin: 1.8rem 0 0.4rem;
+  font-size: 1.4rem;
+}
+main h3 {
+  margin: 1.6rem 0 0.4rem;
+  font-size: 1.2rem;
+}
+.bc {
+  margin: 0 0 1.2rem;
+  color: var(--mu);
+  font-size: 1.05rem;
+}
+main small {
+  color: var(--mu);
+}
+
+/* ---------- Campos de texto e números ---------- */
+main input:not([type='checkbox']):not([type='radio']) {
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  border: 1.5px solid var(--bd);
+  border-radius: 10px;
+  background: var(--pa);
+  color: var(--fg);
+  -webkit-text-fill-color: var(--fg);
+}
+main input::placeholder {
+  color: var(--mu);
+  -webkit-text-fill-color: var(--mu);
+}
+main input[type='number'] {
+  width: 96px;
+}
+#mn,
+#mc {
+  width: min(100%, 16rem);
+}
+#mc {
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+main input[type='checkbox'],
+main input[type='radio'] {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+/* ---------- Tabelas, citações, caixas de destaque ---------- */
+main table {
+  display: block;
+  overflow-x: auto;
+  margin: 1rem 0;
+  border-collapse: collapse;
+  background: var(--pa);
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+}
+main td,
+main th {
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid var(--bd);
+  text-align: left;
+}
+main th {
+  background: var(--pa2);
+  font-weight: 700;
+}
+main tr:last-child td {
+  border-bottom: 0;
+}
+main blockquote {
+  margin: 1rem 0;
+  padding: 0.1rem 1rem;
+  border-left: 4px solid var(--bd);
+  color: var(--mu);
+}
+.co {
+  margin: 1rem 0;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--bd);
+  border-left: 4px solid var(--ac);
+  border-radius: 10px;
+  background: var(--pa);
+}
+.co summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.co.warning {
+  border-left-color: var(--wa);
+}
+.co.success {
+  border-left-color: var(--ok);
+}
+
+/* ---------- Ecrã inicial: Sozinho / Multijogador ---------- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 1rem;
+  margin: 1.2rem 0;
+}
+.card {
+  display: block;
+  padding: 1.3rem 1.4rem;
+  border: 1.5px solid var(--bd);
+  border-top: 5px solid var(--ac);
+  border-radius: var(--r);
+  background: var(--pa);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.card:nth-child(2) {
+  border-top-color: var(--c2);
+}
+.card:hover {
+  border-color: var(--ac);
+  box-shadow: var(--sh);
+}
+.card b {
+  display: block;
+  margin-bottom: 0.25rem;
+  font: 800 1.35rem/1.2 var(--titulos);
+}
+.card small {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* ---------- Caixas de configuração ---------- */
+.box {
+  margin: 1rem 0;
+  padding: 1.1rem 1.25rem;
+  border: 1.5px solid var(--bd);
+  border-radius: var(--r);
+  background: var(--pa);
+}
+.box > b {
+  font: 800 1.15rem/1.3 var(--titulos);
+}
+.box label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.45rem 0;
+  min-height: 32px;
+}
+
+/* Etiquetas (correção oficial / em dúvida) */
+.bd {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--wa) 16%, transparent);
+  color: var(--wa);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.bd.ok {
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+  color: var(--ok);
+}
+.bd.ok::before {
+  content: '✓ ';
+}
+
+/* Número de perguntas, opções (roda dentada) e escolher à mão */
+.qlinha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+#opc > b {
+  display: block;
+  margin-top: 0.9rem;
+}
+#opc > b:first-child {
+  margin-top: 0;
+}
+#qpk {
+  border-style: dashed;
+}
+#qpl details {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  background: var(--bg);
+}
+#qpl summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+#qpl .ql {
+  max-height: 22rem;
+  overflow: auto;
+  margin: 0.5rem 0 0.3rem;
+}
+#qpl .qr {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  padding: 0.35rem 0.4rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+#qpl .qr:hover {
+  background: var(--pa);
+}
+#qpl .btn {
+  min-height: 36px;
+  padding: 0.2rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+/* ---------- Teste em curso ---------- */
+.qbar {
+  position: sticky;
+  top: var(--topo);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 -1.2rem;
+  padding: 0.6rem 1.2rem;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--bd);
+}
+.qbar .tm {
+  margin-left: auto;
+  color: var(--ac);
+  font: 800 1.3rem/1 var(--titulos);
+  font-variant-numeric: tabular-nums;
+}
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0.9rem 0;
+}
+.nav button {
+  min-width: 40px;
+  min-height: 36px;
+  padding: 0.15rem 0.3rem;
+  border: 1.5px solid var(--bd);
+  border-radius: 9px;
+  background: var(--pa);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.nav button:hover {
+  border-color: var(--ac);
+}
+.nav .d {
+  background: var(--ac);
+  border-color: var(--ac);
+  color: var(--ac-fg);
+}
+.nav .c {
+  outline: 3px solid var(--ac);
+  outline-offset: 2px;
+}
+.qt {
+  margin: 1.1rem 0 1.2rem;
+  font-size: 1.28rem;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+.opt {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  width: 100%;
+  margin: 0.5rem 0;
+  padding: 0.85rem 1rem;
+  border: 1.5px solid var(--bd);
+  border-radius: 12px;
+  background: var(--pa);
+  text-align: left;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+.opt b {
+  flex: none;
+  min-width: 1.5rem;
+  color: var(--mu);
+}
+.opt:hover:not(:disabled) {
+  border-color: var(--ac);
+}
+.opt.s {
+  border-color: var(--ac);
+  background: var(--ac-suave);
+}
+.opt.s b {
+  color: var(--ac);
+}
+.opt.ok {
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 15%, var(--pa));
+}
+.opt.ko {
+  border-color: var(--ko);
+  background: color-mix(in srgb, var(--ko) 15%, var(--pa));
+}
+div.opt {
+  cursor: default;
+}
+
+/* Explicação da resposta */
+.ex {
+  margin: 0.8rem 0;
+  padding: 0.6rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--ok) 40%, var(--bd));
+  border-left: 5px solid var(--ok);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ok) 8%, var(--pa));
+}
+.ex p {
+  margin: 0.4rem 0;
+}
+
+/* Botão "Manual" que aparece junto à explicação (ver-manual.js) */
+main .vm-btn {
+  min-height: 40px;
+  padding: 0.35rem 1rem;
+  border: 1.5px solid var(--ac);
+  border-radius: 10px;
+  background: var(--ac-suave);
+  color: var(--ac);
+  font-weight: 700;
+}
+main .vm-btn:hover {
+  filter: none;
+  background: var(--ac);
+  color: var(--ac-fg);
+}
+
+/* ---------- Resultado ---------- */
+.res {
+  margin: 0.2rem 0 0.6rem;
+  color: var(--ac);
+  font: 800 3.4rem/1.1 var(--titulos);
+}
+.res small {
+  color: var(--mu);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.ri {
+  margin-top: 1.2rem;
+  padding: 1rem 0 0.4rem;
+  border-top: 1px solid var(--bd);
+}
+.ri .qt {
+  display: inline;
+  font-size: 1.15rem;
+}
+.hl {
+  background: #ffe58a;
+  color: #000;
+}
+
+/* ---------- Multijogador: salas ---------- */
+.sala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin: 0.7rem 0;
+}
+.sala .cd {
+  color: var(--ac);
+  font: 800 1.6rem/1 var(--titulos);
+  letter-spacing: 0.15em;
+}
+.hb {
+  border-style: dashed;
+}
+
+@media (max-width: 560px) {
+  main {
+    padding: 1.2rem 1rem 3rem;
+  }
+  .qbar {
+    margin: 0 -1rem;
+    padding: 0.55rem 1rem;
+  }
+  .res {
+    font-size: 2.8rem;
+  }
+}
+
+/* Etiqueta do teste de origem no resumo final (ordem original dos testes) */
+.ri .ot {
+  display: inline-block;
+  margin: 0 0.4rem;
+  opacity: 0.75;
+  font-weight: 600;
+}
+
+/* Desenho B: menu e lista */
+.tb { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 1.1rem; align-items: start; margin-top: 1.6rem; }
+.tb-menu, .tb-lista { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.8rem; border: 1px solid var(--bd); border-radius: 16px; background: var(--pa); }
+.tb-menu button { padding: 0.7rem 0.9rem; border: 0; border-radius: 10px; background: none; text-align: left; font-weight: 700; cursor: pointer; }
+.tb-menu button[aria-pressed='true'] { background: var(--ac); color: var(--ac-fg); }
+.tb-linha { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.6rem 0.4rem; border-bottom: 1px solid var(--bd); }
+@media (max-width: 640px) {
+  .tb { grid-template-columns: 1fr; }
+}
+
+.tb[hidden] { display: none; }
+
+/* Escolher vários testes: o mesmo menu e lista, com caixas de marcar */
+.tb-acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.4rem; }
+.tb.tv { margin: 0.8rem 0 1.2rem; }
+.tv .tb-menu button { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; }
+.tv .tb-menu small { color: inherit; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.tv .sub[hidden] { display: none; }
+.tv .tt, .tv .tb-todos { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem 0.8rem; margin: 0; min-height: 60px; padding: 0.6rem 0.4rem; border-bottom: 1px solid var(--bd); cursor: pointer; }
+.tv .tn { font-weight: 700; margin-right: auto; }
+.tv .tq { color: var(--mu); font-size: 0.9rem; }
+.qlinha label { margin: 0; }
+.qlinha label b { font: 800 1.05rem/1.3 var(--titulos); }
+.tv .tb-todos { justify-content: flex-start; }
+.qlinha label { flex-basis: 100%; }
+
+/* ---------- Visual novo (Testes e Exame) ---------- */
+main:has(.tb) { max-width: 1180px; }
+h1.t { font-size: clamp(1.9rem, 4.5vw, 2.6rem); }
+.card { padding: 1.6rem; border-top-width: 1.5px; background: linear-gradient(160deg, var(--ac-suave), var(--pa) 65%); }
+.card:nth-child(2) { background: linear-gradient(160deg, color-mix(in srgb, var(--c2) 18%, var(--pa)), var(--pa) 65%); }
+.tb { grid-template-columns: 290px minmax(0, 1fr); }
+.tb-menu { position: sticky; top: calc(var(--topo) + 12px); max-height: calc(100vh - var(--topo) - 24px); overflow-y: auto; }
+.tb-menu button:hover:not([aria-pressed='true']) { background: var(--pa2); }
+.tb-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); align-content: start; gap: .8rem; padding: 0; border: 0; background: none; }
+.tb-lista .tb-linha { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: .9rem; padding: 1.1rem; border: 1.5px solid var(--bd); border-radius: var(--r); background: var(--pa); }
+.tb-lista .tb-linha:hover { border-color: var(--ac); }
+.tb-lista .tb-linha .btn { width: 100%; }
+.box, .ex, .ri { border-radius: var(--r); box-shadow: var(--sh); }
+.ex, .ri { padding: 1.1rem 1.25rem; border: 1.5px solid var(--bd); background: var(--pa); }
+.ri { margin-bottom: 1rem; }
+.qbar { position: sticky; top: var(--topo); z-index: 6; padding: .6rem 0; background: var(--bg); }
+.qt { font-size: 1.2rem; font-weight: 700; }
+.opt:not(.ok):not(.ko):hover { border-color: var(--ac); }
+.res { padding: 1.4rem; border-radius: var(--r); background: var(--pa); text-align: center; font: 800 2rem var(--titulos); }
+@media (max-width: 700px) {
+  .tb { grid-template-columns: minmax(0, 1fr); }
+  .tb-menu { position: static; max-height: none; flex-direction: row; overflow-x: auto; }
+  .tb-menu button { flex: none; }
+}

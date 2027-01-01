@@ -1,0 +1,79 @@
+/* podcasts.css — disciplinas | áudios | relacionado, com o leitor fixo em baixo. Usa as variáveis de base.css. */
+.pc { display: grid; grid-template-columns: 260px minmax(0, 1fr) 320px; gap: .6rem; align-items: start; padding: .6rem .6rem 100px; }
+.pc > h1, .pc > p { grid-column: 1 / -1; }
+.pc-lado, .pc-rel, .pc-centro { border-radius: var(--r); background: var(--pa); }
+.pc-lado, .pc-rel { position: sticky; top: 66px; height: calc(100vh - 166px); overflow-y: auto; padding: 1rem .8rem; }
+.pc-lado h1 { margin: 0 0 .8rem; padding: 0 .4rem; font-size: 1.5rem; }
+.pc button { font: inherit; color: inherit; cursor: pointer; }
+.pc-lado button, .pc-item, .pc-mini { display: flex; align-items: center; gap: .8rem; width: 100%; padding: .45rem .5rem; border: 0; border-radius: 10px; background: none; text-align: left; line-height: 1.3; }
+.pc-lado button:hover, .pc-item:hover, .pc-mini:hover { background: var(--pa2); }
+.pc-lado button[aria-pressed='true'], .pc-item.atual { background: var(--ac-suave); }
+.pc small { display: block; color: var(--mu); }
+.pc-capa { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 8px; background: linear-gradient(135deg, hsl(var(--h) 85% 62%), hsl(calc(var(--h) + 30) 60% 32%)); color: #fff; font: 800 1.1rem var(--titulos); text-shadow: 0 1px 4px #0008; }
+.pc-capa.grande { width: 100%; height: auto; aspect-ratio: 16 / 10; font-size: 4rem; }
+
+.pc-centro { overflow: hidden; min-height: calc(100vh - 166px); }
+.pc-cabeca { position: relative; padding: 2.6rem 5rem 1.1rem 1.4rem; background: linear-gradient(hsl(var(--h) 55% 28%), transparent); }
+.pc-cabeca h2 { margin: 0; font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.6rem); }
+.pc-cabeca p { margin: .2rem 0 0; color: var(--mu); }
+.pc-cabeca .pc-bt { position: absolute; right: 1.2rem; bottom: 1.1rem; }
+.pc-lista { margin: 0; padding: .4rem .6rem 1rem; list-style: none; }
+.pc-t { flex: 1; min-width: 0; }
+.pc-item.atual b { color: var(--ac); }
+.pc-guardado { color: var(--ok); font-weight: 700; }
+.pc-mb { flex: none; color: var(--mu); font-size: .9rem; }
+
+.pc-rel h2 { margin: .8rem 0 0; font-size: 1.2rem; }
+.pc-rel h3 { margin: 1.2rem 0 .5rem; font-size: 1rem; }
+.pc-vazio { margin: .2rem 0; color: var(--mu); }
+.pc-lig { display: block; margin-bottom: .4rem; padding: .55rem .8rem; border-radius: 10px; background: var(--pa2); color: inherit; text-decoration: none; line-height: 1.35; }
+.pc-lig:hover { background: var(--ac-suave); }
+
+/* Leitor: barra em baixo, ao estilo do YouTube Music */
+.pc-leitor { position: fixed; inset: auto 0 0; z-index: 30; display: grid; grid-template-columns: 1fr minmax(0, 1.4fr) 1fr; align-items: center; gap: 1rem; padding: .7rem 1rem calc(.7rem + env(safe-area-inset-bottom)); background: var(--pa2); }
+.pc-leitor p { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.35; }
+.pc-leitor #titulo { font-weight: 700; }
+.pc-estado { color: var(--mu); font-size: .9rem; }
+.pc-estado.erro { color: var(--ko); }
+#pos { position: absolute; top: -7px; left: 0; width: 100%; height: 14px; margin: 0; appearance: none; -webkit-appearance: none; background: linear-gradient(90deg, var(--ac) var(--f, 0%), var(--bd) 0) center / 100% 3px no-repeat; cursor: pointer; }
+#pos::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: var(--ac); }
+#pos::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: var(--ac); }
+.pc-barra { position: absolute; top: 4px; left: 0; right: 0; height: 3px; }
+.pc-barra i { display: block; height: 100%; width: 0; background: var(--ok); }
+.pc-comandos, .pc-agora, .pc-extra { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.pc-agora { justify-content: center; }
+.pc-agora > div { min-width: 0; }
+.pc-extra { justify-content: flex-end; }
+.pc svg { width: 24px; height: 24px; fill: currentColor; flex: none; }
+.pc-bt { position: relative; display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 50%; background: none; }
+.pc-bt:hover { background: var(--ac-suave); }
+.pc-bt[aria-pressed='true'] { color: var(--ac); background: var(--ac-suave); }
+.pc-bt i { position: absolute; font: 800 .65rem var(--titulos); }
+#tocar, #tocarTudo { width: 50px; height: 50px; background: var(--ac); color: var(--ac-fg); }
+#tempo { color: var(--mu); font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#vol { width: 90px; accent-color: var(--ac); }
+#vel { padding: .3rem; border: 1px solid var(--bd); border-radius: 8px; background: var(--pa); color: inherit; }
+
+@media (max-width: 1100px) {
+  .pc { grid-template-columns: 220px minmax(0, 1fr); }
+  .pc-rel { grid-column: 2; position: static; height: auto; }
+}
+@media (max-width: 760px) {
+  .pc { grid-template-columns: minmax(0, 1fr); padding-bottom: 170px; }
+  .pc-lado, .pc-rel { position: static; grid-column: 1; height: auto; }
+  #discs { display: flex; gap: .4rem; overflow-x: auto; }
+  #discs button { flex: none; width: auto; }
+  .pc-centro { min-height: 0; }
+  .pc-mb { display: none; }
+  .pc-leitor { grid-template-columns: 1fr; gap: .3rem; }
+  .pc-agora { order: -1; justify-content: flex-start; }
+  .pc-comandos, .pc-extra { justify-content: center; }
+  .pc-extra > svg, #vol { display: none; }
+}
+
+/* Ouvir mais tarde */
+.pc-lista li { display: flex; align-items: center; gap: .3rem; }
+.pc-lista li.pc-vazio { padding: 1rem .5rem; }
+.pc-marcar { flex: none; color: var(--mu); }
+.pc .pc-bt[hidden] { display: none; }
+.pc-capa svg { color: #fff; }
