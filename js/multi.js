@@ -724,6 +724,9 @@ const cnt = () => room.qids.filter((id) => QS[id].a >= 0).length;
 // Botão "📖 Manual" (js/ver-manual.js).
 const man = (q) => (window.VerManual ? window.VerManual.btn(q) : '');
 
+// Explicação da opção escolhida (campo "eo", alinhado com as opções).
+const porOpcao = (q, c) => (c != null && q.eo && q.eo[c] ? `<div class="ex"><b>${L(c)})</b> ${E(q.eo[c])}</div>` : '');
+
 // HTML da explicação (ou aviso de resposta não confirmada / pergunta anulada).
 const info = (q) =>
   q.a < 0
@@ -781,6 +784,7 @@ function overview() {
                 `<div class="opt ${k === q.a ? 'ok' : k === mine ? 'ko' : ''}" style="background:linear-gradient(90deg,color-mix(in srgb,var(${k === q.a ? '--ok' : k === mine ? '--ko' : '--ac'}) 30%,transparent) ${pc(k)}%,transparent ${pc(k)}%)"><b>${L(k)})</b> ${E(o)}${k === mine ? ' <small>← a tua resposta</small>' : ''}<span style="float:right"><b>${pc(k)}%</b> (${c[k]})</span></div>`,
             )
             .join('') +
+          porOpcao(q, mine) +
           info(q) +
           '</details>'
         );
@@ -815,6 +819,7 @@ function playerView(id) {
                 )
                 .join('') +
               (st === 'sem' ? '<small>Sem resposta.</small>' : '') +
+              porOpcao(q, c) +
               info(q) +
               '</div>',
           )

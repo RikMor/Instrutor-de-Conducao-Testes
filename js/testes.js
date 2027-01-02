@@ -415,7 +415,7 @@ function runView() {
           `<button class="opt ${a === i ? 's' : ''} ${lock ? (i === q.a ? 'ok' : a === i ? 'ko' : '') : ''}" data-o="${i}"><b>${String.fromCharCode(97 + i)})</b> ${esc(o)}</button>`,
       )
       .join('') +
-    (lock ? exHtml(q) : '') +
+    (lock ? exHtml(q, a) : '') +
     `<p><button class="btn" id="pv" ${S.i ? '' : 'disabled'}>← Anterior</button> <button class="btn p" id="nx">${S.i < S.qs.length - 1 ? 'Seguinte →' : 'Terminar'}</button></p>`;
   main.querySelectorAll('.nav button').forEach(
     (b) =>
@@ -446,10 +446,13 @@ function runView() {
 // HTML com a resposta certa e a explicação.
 const an = (q) => q.a < 0; // pergunta anulada: sem resposta certa, não conta
 const man = (q) => (window.VerManual ? window.VerManual.btn(q) : ''); // botão "📖 Manual" (js/ver-manual.js)
-const exHtml = (q) =>
+// Explicação da opção que a pessoa escolheu (campo "eo", alinhado com as opções).
+const porOpcao = (q, a) =>
+  a != null && q.eo && q.eo[a] ? `<p><b>A tua opção, ${String.fromCharCode(97 + a)}):</b> ${esc(q.eo[a])}</p>` : '';
+const exHtml = (q, a) =>
   an(q)
     ? `<div class="ex"><b>Pergunta anulada</b> <span class="bd">sem resposta certa</span> Nenhuma das opções corresponde ao Código da Estrada em vigor (art. 163.º), por isso esta pergunta não conta para a pontuação.</div>`
-    : `<div class="ex"><b>Resposta certa: ${String.fromCharCode(97 + q.a)})</b>${q.u ? ' <span class="bd">resposta não confirmada</span>' : ''}${q.e}${man(q)}</div>`;
+    : `<div class="ex"><b>Resposta certa: ${String.fromCharCode(97 + q.a)})</b>${q.u ? ' <span class="bd">resposta não confirmada</span>' : ''}${q.e}${porOpcao(q, a)}${man(q)}</div>`;
 
 // Fecha o teste e mostra: pontuação, tempo, lista de erros e botão "Refazer as erradas".
 // auto = true quando o tempo acabou (não pede confirmação).
@@ -499,7 +502,7 @@ function finish(auto) {
               )
               .join('') +
             (a == null ? '<small>Sem resposta.</small>' : '') +
-            exHtml(q) +
+            exHtml(q, a) +
             '</div>',
         )
         .join('') || '<p>Sem erros. Muito bem!</p>');
