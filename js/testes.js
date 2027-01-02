@@ -471,7 +471,7 @@ function finish(auto) {
     nul = S.qs.filter(an).length,
     n = S.qs.length - nul;
   main.innerHTML = `<h1 class="t">Resultado</h1>${auto === true ? '<p><b>O tempo terminou.</b></p>' : ''}<div class="res">${ok}/${n} <small>(${Math.round((ok / Math.max(n, 1)) * 100)}%)</small></div><p>Certas: ${ok} · Erradas: ${n - ok - un} · Por responder: ${un}${nul ? ' · Anuladas: ' + nul : ''} · Tempo: ${fmt(Math.min(used, S.lim || used))}</p>
-<p>${wr.length ? `<button class="btn p" id="rt">Refazer as erradas (${wr.length})</button>` : '<a class="btn p" href="#/solo">Novo teste</a>'} <button type="button" class="btn vi">Voltar ao início</button></p><div id="rv"></div><p><button type="button" class="btn vi">Voltar ao início</button></p>`;
+<p>${wr.length ? `<button class="btn p" id="rt">Refazer as erradas (${wr.length})</button>` : '<a class="btn p" href="#/solo">Novo teste</a>'} <button type="button" class="btn vi">Voltar ao início</button></p><div class="filtros" role="group" aria-label="Filtrar perguntas" style="display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0"></div><div id="rv"></div><p><button type="button" class="btn vi">Voltar ao início</button></p>`;
   // No fim o resumo vem sempre pela ordem original dos testes (teste e, dentro dele, nº da pergunta),
   // mesmo que o teste tenha corrido com as perguntas baralhadas.
   const orig = (q) => {
@@ -486,11 +486,18 @@ function finish(auto) {
       const [t, p] = orig(q);
       return t * 1000 + p;
     };
-  const show = (all) =>
+  // Filtros do resumo: todas, certas, erradas e por responder (as anuladas só aparecem em "Todas").
+  const FILTROS = [
+    ['Todas', () => true],
+    ['Certas', (x) => !an(x.q) && x.a === x.q.a],
+    ['Erradas', (x) => !an(x.q) && x.a != null && x.a !== x.q.a],
+    ['Por responder', (x) => !an(x.q) && x.a == null],
+  ];
+  const todas = S.qs.map((q, i) => ({ q, i, a: S.ans[i] }));
+  const show = (f) =>
     ($('#rv').innerHTML =
-      S.qs
-        .map((q, i) => ({ q, i, a: S.ans[i] }))
-        .filter((x) => all || (!an(x.q) && x.a !== x.q.a))
+      todas
+        .filter(FILTROS[f][1])
         .sort((x, y) => okey(x.q) - okey(y.q))
         .map(
           ({ q, i, a }) =>
@@ -505,8 +512,18 @@ function finish(auto) {
             exHtml(q, a) +
             '</div>',
         )
-        .join('') || '<p>Sem erros. Muito bem!</p>');
-  show(false);
+        .join('') || '<p>Não há perguntas neste grupo.</p>');
+  const barra = main.querySelector('.filtros');
+  barra.innerHTML = FILTROS.map(([nome, f], k) => `<button type="button" class="btn" data-f="${k}">${nome} (${todas.filter(f).length})</button>`).join('');
+  const escolher = (k) => {
+    barra.querySelectorAll('button').forEach((b) => {
+      b.classList.toggle('p', +b.dataset.f === k);
+      b.setAttribute('aria-pressed', +b.dataset.f === k);
+    });
+    show(k);
+  };
+  barra.querySelectorAll('button').forEach((b) => (b.onclick = () => escolher(+b.dataset.f)));
+  escolher(0);
   // "Voltar ao início": esquece este resultado e volta ao ecrã Sozinho / Multijogador.
   main.querySelectorAll('.vi').forEach(
     (b) =>

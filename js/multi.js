@@ -99,7 +99,7 @@ const L = (k) => String.fromCharCode(97 + k),
 //   fin      true se já acabei               name   o meu nome
 //   hubName  nome confirmado nesta visita    hubUn  para de ouvir a lista de salas
 //   view     ecrã de resultados aberto (null, 'ov' = visão geral, ou { p: id do jogador })
-//   onlyWrong  na revisão de um jogador, mostrar só as erradas
+//   filtro     na revisão de um jogador: 'all', 'ok', 'ko' ou 'sem'
 let uid,
   code,
   room,
@@ -116,7 +116,7 @@ let uid,
   hubName = '',
   hubUn = null,
   view = null,
-  onlyWrong = false;
+  filtro = 'all';
 
 // Login anónimo: dá um id a cada jogador sem pedir conta (o mesmo id volta neste browser).
 const ready = signInAnonymously(auth)
@@ -428,7 +428,7 @@ async function enter(h, plays) {
   room = null;
   pl = [];
   view = null;
-  onlyWrong = false;
+  filtro = 'all';
   if (plays) {
     try {
       await setDoc(pd(), {
@@ -804,9 +804,10 @@ function playerView(id) {
       return { q, qi: pos, c, st: q.a < 0 ? 'nul' : c == null ? 'sem' : c === q.a ? 'ok' : 'ko' };
     }),
     n = (s) => rows.filter((x) => x.st === s).length,
-    list = onlyWrong ? rows.filter((x) => x.st === 'ko' || x.st === 'sem') : rows;
+    FILTROS = [['all', 'Todas'], ['ok', 'Certas'], ['ko', 'Erradas'], ['sem', 'Por responder']],
+    list = filtro === 'all' ? rows : rows.filter((x) => x.st === filtro);
   return (
-    `<h2>${E(p.name)}</h2><p>✅ ${n('ok')} certas · ❌ ${n('ko')} erradas${n('sem') ? ' · ➖ ' + n('sem') + ' sem resposta' : ''} · de ${cnt()} perguntas</p><p><button class="btn" id="fw">${onlyWrong ? 'Mostrar todas as perguntas' : 'Mostrar só as erradas'}</button></p>` +
+    `<h2>${E(p.name)}</h2><p>✅ ${n('ok')} certas · ❌ ${n('ko')} erradas${n('sem') ? ' · ➖ ' + n('sem') + ' sem resposta' : ''} · de ${cnt()} perguntas</p><p style="display:flex;flex-wrap:wrap;gap:.5rem">${FILTROS.map(([f, nome]) => `<button type="button" class="btn${filtro === f ? ' p' : ''}" data-filtro="${f}" aria-pressed="${filtro === f}">${nome} (${f === 'all' ? rows.length : n(f)})</button>`).join('')}</p>` +
     (list.length
       ? list
           .map(
@@ -824,7 +825,7 @@ function playerView(id) {
               '</div>',
           )
           .join('')
-      : '<p>Sem erros. 🎉</p>')
+      : '<p>Não há perguntas neste grupo.</p>')
   );
 }
 
@@ -858,11 +859,12 @@ function results() {
   if ($('#ob')) $('#ob').onclick = () => go('ov');
   if ($('#mine')) $('#mine').onclick = () => go({ p: uid });
   if ($('#lv')) $('#lv').onclick = sair;
-  if ($('#fw'))
-    $('#fw').onclick = () => {
-      onlyWrong = !onlyWrong;
+  main.querySelectorAll('[data-filtro]').forEach((b) => {
+    b.onclick = () => {
+      filtro = b.dataset.filtro;
       render();
     };
+  });
   main.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => go({ p: b.dataset.p })));
 }
 

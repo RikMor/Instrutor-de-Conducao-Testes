@@ -132,22 +132,39 @@ function terminar(auto) {
     erros = S.qs.length - certas,
     limite = Math.min(MAX_ERROS, Math.floor(S.qs.length * 0.2)),
     passou = erros <= limite,
-    erradas = S.qs.map((q, i) => ({ q, a: S.ans[i] })).filter((x) => x.a !== x.q.a);
+    todas = S.qs.map((q, i) => ({ q, i, a: S.ans[i] })),
+    // Filtros do resumo: todas, certas, erradas e por responder.
+    FILTROS = [
+      ['Todas', () => true],
+      ['Certas', (x) => x.a === x.q.a],
+      ['Erradas', (x) => x.a != null && x.a !== x.q.a],
+      ['Por responder', (x) => x.a == null],
+    ];
   main.innerHTML = `<h1 class="t">Resultado do exame</h1>${auto === true ? '<p><b>O tempo terminou (2 horas).</b></p>' : ''}
 <div class="res">${passou ? 'Aprovado' : 'Reprovado'} <small>(${erros} erro${erros === 1 ? '' : 's'} em ${S.qs.length}; máximo ${limite})</small></div>
 <p>Certas: ${certas} · Erradas: ${erros - sem}${sem ? ' · Por responder: ' + sem : ''} · Tempo: ${fmt(gasto)}</p>
 <p><button class="btn p" id="outro">Fazer outro exame</button></p>
-<div id="rv">${
-    erradas
-      .map(
-        ({ q, a }) =>
-          `<div class="ri"><small class="ot">${esc(T[q.t[0]].s)} — ${esc(T[q.t[0]].n)}</small> <span class="qt">${esc(q.q)}</span>` +
-          q.o.map((o, k) => `<div class="opt ${k === q.a ? 'ok' : k === a ? 'ko' : ''}"><b>${String.fromCharCode(97 + k)})</b> ${esc(o)}${k === a ? ' ← a tua resposta' : ''}</div>`).join('') +
-          (a == null ? '<small>Sem resposta.</small>' : '') +
-          `<div class="ex"><b>Resposta certa: ${String.fromCharCode(97 + q.a)})</b>${q.e}${man(q)}</div></div>`,
-      )
-      .join('') || '<p>Sem erros. Muito bem!</p>'
-  }</div>`;
+<div class="filtros" role="group" aria-label="Filtrar perguntas" style="display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0">${FILTROS.map(([nome, f], k) => `<button type="button" class="btn" data-f="${k}">${nome} (${todas.filter(f).length})</button>`).join('')}</div>
+<div id="rv"></div>`;
+  const mostrar = (k) => {
+    main.querySelectorAll('.filtros button').forEach((b) => {
+      b.classList.toggle('p', +b.dataset.f === k);
+      b.setAttribute('aria-pressed', +b.dataset.f === k);
+    });
+    $('#rv').innerHTML =
+      todas
+        .filter(FILTROS[k][1])
+        .map(
+          ({ q, i, a }) =>
+            `<div class="ri"><b>${i + 1}.</b> <small class="ot">${esc(T[q.t[0]].s)} — ${esc(T[q.t[0]].n)}</small> <span class="qt">${esc(q.q)}</span>` +
+            q.o.map((o, n) => `<div class="opt ${n === q.a ? 'ok' : n === a ? 'ko' : ''}"><b>${String.fromCharCode(97 + n)})</b> ${esc(o)}${n === a ? ' ← a tua resposta' : ''}</div>`).join('') +
+            (a == null ? '<small>Sem resposta.</small>' : '') +
+            `<div class="ex"><b>Resposta certa: ${String.fromCharCode(97 + q.a)})</b>${q.e}${man(q)}</div></div>`,
+        )
+        .join('') || '<p>Não há perguntas neste grupo.</p>';
+  };
+  main.querySelectorAll('.filtros button').forEach((b) => (b.onclick = () => mostrar(+b.dataset.f)));
+  mostrar(0);
   if (auto !== 'r') {
     try { localStorage.setItem(CHAVE_FIM, JSON.stringify({ g: Date.now(), ids: S.qs.map((q) => q.id), ans: S.ans, t0: S.t0, gasto, auto: auto === true })); } catch (e) {}
   }

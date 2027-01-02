@@ -60,11 +60,11 @@ function contexto() {
 }
 const dificuldades = () => Object.entries(ler('resultados', {})).filter(([, r]) => r.erros).sort((a, b) => b[1].erros - a[1].erros).slice(0, 4).map(([t, r]) => `${t} (${r.erros} erros em ${r.total})`).join('; ');
 
-async function perguntar(texto, pergunta) {
+async function perguntar(texto, pergunta, extra) {
   texto = texto.trim();
   if (!texto || ocupado) return;
   jan.hidden = false;
-  atual.m.push({ de: 'aluno', texto });
+  atual.m.push({ de: 'aluno', texto, extra });
   caixa.value = '';
   if (emTeste()) { atual.m.push({ de: 'prof', texto: 'Estás a meio de um teste. Responde primeiro; depois explico-te tudo.' }); cara('alerta'); return desenhar(); }
   ocupado = true; desenhar(); cara('pensar');
@@ -76,7 +76,7 @@ async function perguntar(texto, pergunta) {
   else if (/op[çc][ãa]o|op[çc][õo]es|al[íi]nea|resposta|errad|cert/i.test(texto)) pergunta = conversa.q;
   try {
     const t = await token();
-    const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', ...(t && { authorization: 'Bearer ' + t }) }, body: JSON.stringify({ mensagens: conversa.m.slice(-8).map(({ de, texto }) => ({ de, texto: texto.slice(0, 2000) })), pergunta, pagina: contexto(), dificuldades: dificuldades(), nivel: nivel.value }), signal: AbortSignal.timeout(40000) });
+    const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', ...(t && { authorization: 'Bearer ' + t }) }, body: JSON.stringify({ mensagens: conversa.m.slice(-8).map(({ de, texto, extra }) => ({ de, texto: (extra || texto).slice(0, 2000) })), pergunta, pagina: contexto(), dificuldades: dificuldades(), nivel: nivel.value }), signal: AbortSignal.timeout(40000) });
     const d = await r.json();
     if (!r.ok) throw new Error(d.erro);
     const tom = d.texto.match(/^\s*\[(alerta|feliz|explicar)\]/)?.[1] || 'explicar';
@@ -124,7 +124,45 @@ function marcar() {
     ex.append(b);
   });
 }
-new MutationObserver(marcar).observe(document.body, { childList: true, subtree: true });
+// ---------- Manual e apresentações: o mesmo botão, sobre a nota ou o diapositivo ----------
+function botao(aoClicar) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'pf-pedir'; b.textContent = 'Perguntar ao professor';
+  b.onclick = (e) => { e.stopPropagation(); if (ocupado) return void (jan.hidden = false); nova(); aoClicar(); };
+  return b;
+}
+// A conversa mostra só o pedido curto; o texto da matéria segue junto para o professor.
+const explicar = (pedido, materia) => perguntar(pedido, undefined, `${pedido}\n\n${materia}`);
+function marcarMateria() {
+  const nota = $('#main #txt');
+  if (nota && !nota.parentNode.querySelector('.pf-nota')) {
+    const b = botao(() => explicar(`Explica-me esta matéria do manual: ${limpa($('#main h2')?.textContent || '')}.`, nota.innerText));
+    b.classList.add('pf-nota');
+    nota.before(b);
+  }
+  const onde = $('#onde');
+  if (onde && !onde.parentNode.querySelector('.pf-slide')) {
+    const b = botao(() => explicar(`Explica-me o diapositivo ${limpa($('#num')?.textContent || '').split(' ')[0]} da apresentação «${limpa($('.cabeca h1')?.textContent || '')}».`, $('#guiao').innerText));
+    b.classList.add('pf-slide');
+    onde.after(b);
+  }
+  // Vista "em páginas": um botão por diapositivo.
+  document.querySelectorAll('.pagina figcaption:not(:empty)').forEach((f) => {
+    if (f.querySelector('.pf-pedir')) return;
+    const materia = f.innerText, n = +f.parentNode.dataset.n + 1;
+    f.append(botao(() => explicar(`Explica-me o diapositivo ${n} da apresentação «${limpa($('.cabeca h1')?.textContent || '')}».`, materia)));
+  });
+  // Perguntas dos testes dentro das apresentações (depois de confirmar a resposta).
+  const ex = $('.pr-ex');
+  if (ex && !ex.querySelector('.pf-pedir')) {
+    const carta = ex.closest('.pr-carta'), opts = [...carta.querySelectorAll('.pr-opt')];
+    const semLetra = (b) => limpa(b.textContent).replace(/^[a-f]\)\s*/, '');
+    const texto = limpa(carta.querySelector('.fc-q').textContent), certa = opts.findIndex((b) => b.matches('.ok')), errada = opts.findIndex((b) => b.matches('.ko'));
+    const q = { texto, opcoes: opts.map(semLetra), certa, escolhida: errada >= 0 ? errada : certa, explicacao: limpa(ex.textContent), tema: null };
+    ex.append(botao(() => perguntar('Explica-me esta pergunta e cada uma das opções.', q)));
+  }
+}
+new MutationObserver(() => { marcar(); marcarMateria(); }).observe(document.body, { childList: true, subtree: true });
 
 $('.pf-bola').onclick = () => { jan.hidden = !jan.hidden; if (!jan.hidden) caixa.focus(); };
 $('.pf-x').onclick = () => (jan.hidden = true);
@@ -134,4 +172,4 @@ jan.onkeydown = (e) => { if (e.key === 'Escape') jan.hidden = true; e.stopPropag
 $('.pf-nova').onclick = () => !ocupado && nova();
 hist.onchange = () => { const c = conversas.find((x) => x.id == hist.value); if (c && !ocupado) { atual = c; desenhar(); } };
 $('.pf-apagar').onclick = () => { if (ocupado || !confirm('Apagar conversas e resultados guardados neste dispositivo?')) return; conversas = []; gravar('conversas', []); gravar('resultados', {}); nova(); };
-nova(); marcar();
+nova(); marcar(); marcarMateria();
