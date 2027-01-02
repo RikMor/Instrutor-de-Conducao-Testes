@@ -175,7 +175,8 @@
   }
 
   function iniciarPagina(dados) {
-    lista = dados.slice().sort(function (a, b) { return a.disc.localeCompare(b.disc) || a.num - b.num; });
+    // Os módulos do segundo projeto vêm no fim, pela ordem das aulas.
+    lista = dados.slice().sort(function (a, b) { return (a.sec || 0) - (b.sec || 0) || (a.sec ? 0 : a.disc.localeCompare(b.disc)) || a.num - b.num; });
     var bt = function (id, ic, rot, extra) { return '<button type="button" class="pc-bt" id="' + id + '" aria-label="' + rot + '" title="' + rot + '" ' + (extra || '') + '>' + ic + '</button>'; };
     main.innerHTML = '<nav class="pc-lado" aria-label="Disciplinas"><h1>Podcasts</h1><div id="discs"></div></nav>' +
       '<section class="pc-centro"><header class="pc-cabeca" id="cabeca"><h2 id="nomeDisc"></h2><p id="total"></p>' + bt('tocarTudo', svg(IC.play), 'Ouvir desde o início') + '</header><ol class="pc-lista" id="lista"></ol></section>' +

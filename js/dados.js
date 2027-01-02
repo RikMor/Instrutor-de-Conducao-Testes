@@ -31,6 +31,7 @@ import {
   serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
+import { firebaseAudiosConfig } from './firebase-audios.js';
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -172,6 +173,50 @@ function lerConteudo(nome) {
   return CACHE.get(nome);
 }
 
+// ---------- Segundo projeto (só áudios) ----------
+// A pessoa não escreve nada: entra como anónimo e leva o código que já usou no projeto principal.
+let appAudios = null;
+async function ligarAudios() {
+  appAudios = appAudios || initializeApp(firebaseAudiosConfig, 'audios');
+  const auth2 = getAuth(appAudios);
+  await auth2.authStateReady();
+  if (!auth2.currentUser) await signInAnonymously(auth2);
+  return { db2: getFirestore(appAudios), uid2: auth2.currentUser.uid };
+}
+
+async function indiceAudios() {
+  const { db2, uid2 } = await ligarAudios();
+  const ler = () => getDoc(doc(db2, 'audios', '_indice'));
+  let s;
+  try {
+    s = await ler();
+  } catch (e) {
+    if (e.code !== 'permission-denied') throw e;
+    const meu = await getDoc(doc(db, 'acessos', auth.currentUser.uid));
+    await setDoc(doc(db2, 'acessos', uid2), { codigo: meu.data().codigo, criado: serverTimestamp() });
+    s = await ler();
+  }
+  return s.exists() ? s.data().lista : [];
+}
+
+// Junta os podcasts do projeto principal com os do projeto dos áudios.
+async function listaPodcasts() {
+  const principais = lerConteudo('audios-index').then(
+    (d) => d.lista,
+    (e) => {
+      if (e.code === 'permission-denied') throw e; // sem acesso: não mostra nada
+      console.warn(e);
+      return [];
+    },
+  );
+  const antigos = await principais;
+  const novos = await indiceAudios().catch((e) => {
+    console.warn('Áudios do segundo projeto:', e);
+    return [];
+  });
+  return antigos.concat(novos.map((p) => ({ ...p, sec: 1 })));
+}
+
 // ---------- Podcasts: cada mp3 está em pedaços (o Firestore não aceita documentos com mais de 1 MB) ----------
 // Descarrega os pedaços (6 de cada vez), junta-os num ficheiro e vai avisando o progresso (0 a 1).
 async function lerAudio(podcast, progresso) {
@@ -181,14 +226,18 @@ async function lerAudio(podcast, progresso) {
     while (proximo < podcast.partes) {
       const n = proximo++;
       const nome = 'audio-' + podcast.id + '-' + String(n + 1).padStart(3, '0');
-      const s = await getDoc(doc(db, 'conteudo', nome));
+      const s = await getDoc(
+        podcast.sec
+          ? doc(getFirestore(appAudios), 'audios', podcast.id, 'partes', String(n + 1).padStart(3, '0'))
+          : doc(db, 'conteudo', nome),
+      );
       if (!s.exists()) throw new Error('Falta o pedaço "' + nome + '" no Firestore.');
       pedacos[n] = s.data().b.toUint8Array();
       if (progresso) progresso(++feitos / podcast.partes);
     }
   }
   await Promise.all(Array.from({ length: Math.min(6, podcast.partes) }, trabalhador));
-  return new Blob(pedacos, { type: 'audio/mpeg' });
+  return new Blob(pedacos, { type: podcast.tipo || 'audio/mpeg' });
 }
 
 // ---------- Carregar scripts da página, pela ordem ----------
@@ -219,7 +268,7 @@ async function carregarDados(opc) {
   window.DADOS = {
     modulo: (id) => lerConteudo('m-' + id),
     flashcards: (id) => lerConteudo('fc-' + id), // cartas de uma apresentação, ex.: 'psi-05'
-    podcasts: () => lerConteudo('audios-index').then((d) => d.lista),
+    podcasts: listaPodcasts,
     audio: lerAudio,
   };
 }
