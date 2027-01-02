@@ -319,7 +319,13 @@ ${mp ? '' : '<b>Respostas</b><label><input type="checkbox" id="qi"> Mostrar a re
   mp && window.mpCreateBox && window.mpCreateBox();
   // Caixa "Sala" (pública/privada, participar): aparece nos dois ecrãs; o botão "Criar sala" só no de vários.
   const caixa = mp && $('#mk') ? $('#mk').closest('.box') : null;
-  const mostrar = (varios) => {
+  // um = índice do teste quando se carrega em "Jogar": o mesmo formulário, mas só com esse teste.
+  let soUm = false; // ficou só um teste marcado pelo "Jogar"
+  const mostrar = (varios, um) => {
+    const so = um != null;
+    main.querySelector('h1.t').textContent = so ? T[um].s + ' — ' + T[um].n : mp ? 'Criar sala' : 'Teste sozinho';
+    $('#varios .tb-acoes').hidden = so;
+    $('#varios .tv').hidden = so;
     $('#um').hidden = varios;
     $('#varios').hidden = !varios;
     $('.tb:not(.tv)') && ($('.tb:not(.tv)').hidden = varios);
@@ -330,7 +336,11 @@ ${mp ? '' : '<b>Respostas</b><label><input type="checkbox" id="qi"> Mostrar a re
     scrollTo(0, 0);
   };
   $('#bkc').onclick = (e) => (!$('#varios').hidden ? mostrar(false) : mp ? back() : home(e));
-  $('#bv').onclick = () => mostrar(true);
+  $('#bv').onclick = () => {
+    if (soUm) marcar(() => true); // volta a marcar todos os testes
+    soUm = false;
+    mostrar(true);
+  };
   [['#bop', '#opc'], ['#bmao', '#qpk']].forEach(([bt, painel]) => {
     $(bt).onclick = () => {
       const abre = $(painel).hidden;
@@ -338,16 +348,16 @@ ${mp ? '' : '<b>Respostas</b><label><input type="checkbox" id="qi"> Mostrar a re
       $(bt).setAttribute('aria-expanded', abre);
     };
   });
-  // "Jogar": repõe as definições por defeito, marca só esse teste e começa (ou cria a sala).
+  // "Jogar": abre as opções só com esse teste; começa em "Começar teste" (ou "Criar sala").
+  // O tempo, a ordem e as respostas mantêm-se enquanto se está neste ecrã.
   menuTestes(main, (i) => {
     EX.clear();
     document.querySelectorAll('.qx').forEach((x) => (x.checked = true));
-    document.querySelector('[name=qo][value=sh]').checked = true;
-    document.querySelector('[name=tm][value="0"]').checked = true;
-    if ($('#qi')) $('#qi').checked = false;
-    document.querySelectorAll('.tc').forEach((c) => (c.checked = +c.value === i));
-    upd();
-    $(mp ? '#mk' : '#go').click();
+    marcar((k) => k === i);
+    soUm = true;
+    $('#opc').hidden = false;
+    $('#bop').setAttribute('aria-expanded', true);
+    mostrar(true, i);
   });
   mostrar(false);
   if ($('#go'))

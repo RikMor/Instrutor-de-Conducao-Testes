@@ -493,3 +493,6 @@ h1.t { font-size: clamp(1.9rem, 4.5vw, 2.6rem); }
   .tb-menu { position: static; max-height: none; flex-direction: row; overflow-x: auto; }
   .tb-menu button { flex: none; }
 }
+
+/* "Jogar": esconde a escolha de temas (o display:flex anulava o hidden) */
+.tb-acoes[hidden], .box[hidden] { display: none; }
